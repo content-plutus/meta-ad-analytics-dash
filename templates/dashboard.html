@@ -13,6 +13,13 @@
         height: 100%;
     }
     
+    .last-updated {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-align: center;
+        margin-top: 1rem;
+    }
+    
     .metric-number {
         font-size: 2.5rem;
         font-weight: bold;
@@ -77,11 +84,81 @@
         box-shadow: 0 5px 15px rgba(0,0,0,0.08);
     }
     
-    .last-updated {
-        color: #6c757d;
-        font-size: 0.9rem;
-        text-align: center;
-        margin-top: 1rem;
+    .video-preview {
+        position: relative;
+    }
+    
+    .video-play-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .video-preview:hover .video-play-overlay {
+        background: rgba(0,0,0,0.5);
+    }
+    
+    .video-duration-badge {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .carousel-count-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .carousel-gallery-img {
+        transition: all 0.3s ease;
+    }
+    
+    .carousel-gallery-img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 8%;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .carousel:hover .carousel-control-prev,
+    .carousel:hover .carousel-control-next {
+        opacity: 0.8;
+    }
+    
+    .carousel-indicators {
+        margin-bottom: 8px;
+    }
+    
+    .carousel-indicators [data-bs-target] {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin: 0 3px;
     }
 </style>
 {% endblock %}
@@ -511,7 +588,75 @@ function createAdCard(ad) {
     const col = document.createElement('div');
     col.className = 'col-md-4 mb-4';
     
-    const imageUrl = ad.images && ad.images[0] ? ad.images[0].resized_url || ad.images[0].original_url : '';
+    // Determine media type and create appropriate display
+    let mediaHtml = '';
+    
+    if (ad.display_format === 'VIDEO' && ad.videos && ad.videos.length > 0) {
+        // Video ad - show preview image with play button overlay
+        const video = ad.videos[0];
+        const previewImage = video.preview_image || (ad.images && ad.images[0] ? ad.images[0].resized_url || ad.images[0].original_url : '');
+        
+        if (previewImage) {
+            mediaHtml = `
+                <div class="ad-image video-preview" style="position: relative;">
+                    <img src="${previewImage}" class="ad-image" alt="Video Preview">
+                    <div class="video-play-overlay">
+                        <i class="fas fa-play-circle fa-3x text-white" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.9;"></i>
+                    </div>
+                    <div class="video-duration-badge">
+                        <i class="fas fa-video me-1"></i>VIDEO
+                    </div>
+                </div>
+            `;
+        } else {
+            mediaHtml = '<div class="ad-image bg-dark d-flex align-items-center justify-content-center"><i class="fas fa-video text-white fa-3x"></i></div>';
+        }
+    } else if (ad.display_format === 'CAROUSEL' && ad.images && ad.images.length > 1) {
+        // Carousel ad - create Bootstrap carousel
+        const carouselId = `carousel-${ad.ad_id}`;
+        const indicators = ad.images.map((_, index) => 
+            `<button type="button" data-bs-target="#${carouselId}" data-bs-slide-to="${index}" ${index === 0 ? 'class="active" aria-current="true"' : ''} aria-label="Slide ${index + 1}"></button>`
+        ).join('');
+        
+        const slides = ad.images.map((img, index) => {
+            const imageUrl = img.resized_url || img.original_url;
+            return `
+                <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                    <img src="${imageUrl}" class="ad-image" alt="Ad Creative ${index + 1}">
+                </div>
+            `;
+        }).join('');
+        
+        mediaHtml = `
+            <div id="${carouselId}" class="carousel slide" data-bs-ride="false" data-bs-interval="false">
+                <div class="carousel-indicators">
+                    ${indicators}
+                </div>
+                <div class="carousel-inner">
+                    ${slides}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+                <div class="carousel-count-badge">
+                    <i class="fas fa-images me-1"></i>${ad.images.length}
+                </div>
+            </div>
+        `;
+    } else if (ad.images && ad.images.length > 0) {
+        // Single image or DCO with image
+        const imageUrl = ad.images[0].resized_url || ad.images[0].original_url;
+        mediaHtml = `<img src="${imageUrl}" class="ad-image" alt="Ad Creative">`;
+    } else {
+        // No media
+        mediaHtml = '<div class="ad-image bg-light d-flex align-items-center justify-content-center"><i class="fas fa-image text-muted fa-3x"></i></div>';
+    }
+    
     const platforms = ad.platforms || [];
     const platformBadges = platforms.map(platform => 
         `<span class="badge bg-secondary platform-badge">${platform}</span>`
@@ -519,8 +664,7 @@ function createAdCard(ad) {
     
     col.innerHTML = `
         <div class="card ad-card h-100">
-            ${imageUrl ? `<img src="${imageUrl}" class="ad-image" alt="Ad Creative">` : 
-                '<div class="ad-image bg-light d-flex align-items-center justify-content-center"><i class="fas fa-image text-muted fa-3x"></i></div>'}
+            ${mediaHtml}
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <h6 class="card-title">${ad.title || 'Untitled Ad'}</h6>
@@ -558,11 +702,98 @@ function showAdDetails(adId) {
     document.getElementById('adModalTitle').textContent = ad.title || 'Ad Details';
     document.getElementById('adLibraryLink').href = ad.ad_library_url || '#';
     
+    // Create comprehensive media gallery for modal
+    let mediaGalleryHtml = '';
+    
+    if (ad.display_format === 'VIDEO' && ad.videos && ad.videos.length > 0) {
+        // Video ad - create video player
+        const video = ad.videos[0];
+        const videoSrc = video.hd_url || video.sd_url;
+        const previewImage = video.preview_image;
+        
+        if (videoSrc) {
+            mediaGalleryHtml = `
+                <div class="mb-3">
+                    <h6>Video Ad</h6>
+                    <video class="img-fluid rounded" controls ${previewImage ? `poster="${previewImage}"` : ''} style="width: 100%; max-height: 400px;">
+                        ${video.hd_url ? `<source src="${video.hd_url}" type="video/mp4" label="HD">` : ''}
+                        ${video.sd_url ? `<source src="${video.sd_url}" type="video/mp4" label="SD">` : ''}
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            ${video.hd_url ? '<i class="fas fa-hd-video me-1"></i>HD Available' : ''}
+                            ${video.sd_url ? '<i class="fas fa-video me-1"></i>SD Available' : ''}
+                        </small>
+                    </div>
+                </div>
+            `;
+        } else if (previewImage) {
+            mediaGalleryHtml = `
+                <div class="mb-3">
+                    <h6>Video Preview</h6>
+                    <img src="${previewImage}" class="img-fluid rounded" alt="Video Preview">
+                    <p class="text-muted mt-2"><i class="fas fa-exclamation-triangle me-1"></i>Video file not accessible</p>
+                </div>
+            `;
+        }
+    } else if (ad.display_format === 'CAROUSEL' && ad.images && ad.images.length > 1) {
+        // Carousel ad - create image grid gallery
+        const imageGrid = ad.images.map((img, index) => {
+            const imageUrl = img.original_url || img.resized_url;
+            return `
+                <div class="col-6 col-md-4 mb-2">
+                    <img src="${imageUrl}" class="img-fluid rounded carousel-gallery-img" alt="Carousel Image ${index + 1}" 
+                         style="cursor: pointer; aspect-ratio: 1; object-fit: cover;" 
+                         onclick="openImageModal('${imageUrl}', 'Carousel Image ${index + 1}')">
+                    <div class="text-center mt-1">
+                        <small class="text-muted">${index + 1}/${ad.images.length}</small>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        mediaGalleryHtml = `
+            <div class="mb-3">
+                <h6>Carousel Images (${ad.images.length} images)</h6>
+                <div class="row">
+                    ${imageGrid}
+                </div>
+            </div>
+        `;
+    } else if (ad.images && ad.images.length > 0) {
+        // Single image or DCO with images
+        if (ad.images.length === 1) {
+            const imageUrl = ad.images[0].original_url || ad.images[0].resized_url;
+            mediaGalleryHtml = `
+                <div class="mb-3">
+                    <img src="${imageUrl}" class="img-fluid rounded" alt="Ad Creative" 
+                         style="cursor: pointer;" onclick="openImageModal('${imageUrl}', 'Ad Creative')">
+                </div>
+            `;
+        } else {
+            // Multiple images in DCO
+            const imageGrid = ad.images.map((img, index) => {
+                const imageUrl = img.original_url || img.resized_url;
+                return `<div class="col-6 mb-2"><img src="${imageUrl}" class="img-fluid rounded" alt="Creative ${index + 1}" style="cursor: pointer;" onclick="openImageModal('${imageUrl}', 'Creative ${index + 1}')"></div>`;
+            }).join('');
+            
+            mediaGalleryHtml = `
+                <div class="mb-3">
+                    <h6>Ad Creatives (${ad.images.length} images)</h6>
+                    <div class="row">
+                        ${imageGrid}
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
     const modalBody = document.getElementById('adModalBody');
     modalBody.innerHTML = `
         <div class="row">
             <div class="col-md-6">
-                ${ad.images && ad.images[0] ? `<img src="${ad.images[0].original_url || ad.images[0].resized_url}" class="img-fluid rounded mb-3" alt="Ad Creative">` : ''}
+                ${mediaGalleryHtml}
                 <h6>Ad Information</h6>
                 <table class="table table-sm">
                     <tr><td><strong>Advertiser:</strong></td><td>${ad.page_name || 'Unknown'}</td></tr>
@@ -570,6 +801,8 @@ function showAdDetails(adId) {
                     <tr><td><strong>CTA:</strong></td><td>${ad.cta_type ? ad.cta_type.replace(/_/g, ' ') : 'None'}</td></tr>
                     <tr><td><strong>Format:</strong></td><td>${ad.display_format || 'Unknown'}</td></tr>
                     <tr><td><strong>Platforms:</strong></td><td>${(ad.platforms || []).join(', ')}</td></tr>
+                    ${ad.images && ad.images.length > 1 ? `<tr><td><strong>Media Count:</strong></td><td>${ad.images.length} ${ad.display_format === 'CAROUSEL' ? 'carousel images' : 'creatives'}</td></tr>` : ''}
+                    ${ad.videos && ad.videos.length > 0 ? `<tr><td><strong>Video:</strong></td><td><i class="fas fa-video me-1"></i>Available</td></tr>` : ''}
                 </table>
             </div>
             <div class="col-md-6">
@@ -592,6 +825,35 @@ function showAdDetails(adId) {
     `;
     
     new bootstrap.Modal(document.getElementById('adDetailModal')).show();
+}
+
+// Helper function to open image in full-screen modal
+function openImageModal(imageUrl, title) {
+    // Create or update image modal
+    let imageModal = document.getElementById('imageModal');
+    if (!imageModal) {
+        imageModal = document.createElement('div');
+        imageModal.id = 'imageModal';
+        imageModal.className = 'modal fade';
+        imageModal.innerHTML = `
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="imageModalTitle"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img id="imageModalImg" class="img-fluid" alt="">
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(imageModal);
+    }
+    
+    document.getElementById('imageModalTitle').textContent = title;
+    document.getElementById('imageModalImg').src = imageUrl;
+    new bootstrap.Modal(imageModal).show();
 }
 
 // Apply filters
