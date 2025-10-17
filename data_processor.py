@@ -405,7 +405,7 @@ class AdDataProcessor:
 if __name__ == "__main__":
     # Example usage
     processor = AdDataProcessor()
-    processor.load_raw_data("output.json")  # Load from existing file
+    processor.load_raw_data("data/raw_ads_20251017_175941.json")  # Load from latest file with 101 ads
     processor.process_all_data()
     processor.save_processed_data()
     processor.save_dashboard_data()
