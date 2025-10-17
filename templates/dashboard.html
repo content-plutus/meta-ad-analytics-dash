@@ -1,0 +1,671 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Meta Ad Intelligence{% endblock %}
+
+{% block extra_css %}
+<style>
+    .metric-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        height: 100%;
+    }
+    
+    .metric-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .metric-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin: 1rem 0;
+    }
+    
+    .ad-card {
+        border-left: 4px solid var(--secondary-color);
+        transition: all 0.3s ease;
+    }
+    
+    .ad-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    
+    .ad-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    
+    .platform-badge {
+        font-size: 0.8rem;
+        margin: 2px;
+    }
+    
+    .cta-badge {
+        background: linear-gradient(135deg, var(--success-color), #229954);
+        color: white;
+        border: none;
+    }
+    
+    .format-badge {
+        background: linear-gradient(135deg, var(--warning-color), #e67e22);
+        color: white;
+        border: none;
+    }
+    
+    .competitor-filter {
+        margin-bottom: 1rem;
+    }
+    
+    .filter-section {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .last-updated {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-align: center;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-4 text-center mb-4">
+            <i class="fas fa-chart-line text-primary me-3"></i>
+            Competitive Intelligence Dashboard
+        </h1>
+        <p class="lead text-center text-muted">
+            Monitor and analyze Meta ads from your competitors in real-time
+        </p>
+    </div>
+</div>
+
+<!-- Metrics Overview -->
+<div class="row mb-4" id="metricsRow">
+    <div class="col-md-3 mb-3">
+        <div class="metric-card">
+            <span class="metric-number" id="totalAds">-</span>
+            <div class="metric-label">Total Ads</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="metric-card">
+            <span class="metric-number" id="activeAds">-</span>
+            <div class="metric-label">Active Ads</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="metric-card">
+            <span class="metric-number" id="totalCompetitors">-</span>
+            <div class="metric-label">Competitors</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="metric-card">
+            <span class="metric-number" id="uniqueCTAs">-</span>
+            <div class="metric-label">Unique CTAs</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-section">
+    <h5><i class="fas fa-filter me-2"></i>Filters</h5>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label for="searchInput" class="form-label">Search Ads</label>
+            <input type="text" class="form-control" id="searchInput" placeholder="Search by title, content, or advertiser...">
+        </div>
+        <div class="col-md-3 mb-3">
+            <label for="competitorFilter" class="form-label">Competitor</label>
+            <select class="form-select" id="competitorFilter">
+                <option value="">All Competitors</option>
+            </select>
+        </div>
+        <div class="col-md-3 mb-3">
+            <label for="ctaFilter" class="form-label">Call to Action</label>
+            <select class="form-select" id="ctaFilter">
+                <option value="">All CTAs</option>
+            </select>
+        </div>
+        <div class="col-md-2 mb-3">
+            <label for="statusFilter" class="form-label">Status</label>
+            <select class="form-select" id="statusFilter">
+                <option value="">All</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <button class="btn btn-primary me-2" onclick="applyFilters()">
+                <i class="fas fa-search me-1"></i>Apply Filters
+            </button>
+            <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                <i class="fas fa-times me-1"></i>Clear
+            </button>
+            <button class="btn btn-success ms-auto" onclick="refreshData()" style="float: right;">
+                <i class="fas fa-sync-alt me-1"></i>Refresh Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-share-alt me-2"></i>Platform Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="platformChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-mouse-pointer me-2"></i>CTA Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="ctaChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-images me-2"></i>Format Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="formatChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Competitor Comparison -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Competitor Analysis</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="competitorTable">
+                        <thead>
+                            <tr>
+                                <th>Competitor</th>
+                                <th>Total Ads</th>
+                                <th>Active Ads</th>
+                                <th>Top CTA</th>
+                                <th>Top Format</th>
+                                <th>FB Likes</th>
+                                <th>IG Followers</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ads Grid -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-ad me-2"></i>Recent Ads</h5>
+                <span class="badge bg-primary" id="adsCount">0 ads</span>
+            </div>
+            <div class="card-body">
+                <div class="row" id="adsGrid">
+                    <!-- Ads will be populated by JavaScript -->
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMoreBtn" onclick="loadMoreAds()" style="display: none;">
+                        <i class="fas fa-plus me-1"></i>Load More Ads
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Last Updated -->
+<div class="last-updated" id="lastUpdated">
+    Last updated: Never
+</div>
+
+<!-- Ad Detail Modal -->
+<div class="modal fade" id="adDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adModalTitle">Ad Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="adModalBody">
+                <!-- Ad details will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-primary" id="adLibraryLink" target="_blank">
+                    <i class="fas fa-external-link-alt me-1"></i>View in Ad Library
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let dashboardData = {};
+let filteredAds = [];
+let displayedAdsCount = 0;
+const adsPerPage = 12;
+let charts = {};
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+});
+
+// Load dashboard data
+async function loadDashboardData() {
+    try {
+        showLoading('Loading dashboard data...');
+        
+        const data = await apiCall('/api/dashboard-data');
+        dashboardData = data;
+        
+        updateMetrics(data.summary || {});
+        updateFilters(data);
+        updateCharts(data.charts || {});
+        updateCompetitorTable(data.competitors || {});
+        
+        filteredAds = data.ads || [];
+        displayAds();
+        
+        if (data.last_updated) {
+            document.getElementById('lastUpdated').textContent = 
+                'Last updated: ' + formatDate(data.last_updated);
+        }
+        
+        hideLoading();
+        
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        showToast('Error loading dashboard data: ' + error.message, 'danger');
+        hideLoading();
+    }
+}
+
+// Update metrics
+function updateMetrics(summary) {
+    document.getElementById('totalAds').textContent = formatNumber(summary.total_ads || 0);
+    document.getElementById('activeAds').textContent = formatNumber(summary.active_ads || 0);
+    document.getElementById('totalCompetitors').textContent = formatNumber(summary.unique_competitors || 0);
+    document.getElementById('uniqueCTAs').textContent = formatNumber(summary.unique_ctas || 0);
+}
+
+// Update filter options
+function updateFilters(data) {
+    const competitorFilter = document.getElementById('competitorFilter');
+    const ctaFilter = document.getElementById('ctaFilter');
+    
+    // Clear existing options
+    competitorFilter.innerHTML = '<option value="">All Competitors</option>';
+    ctaFilter.innerHTML = '<option value="">All CTAs</option>';
+    
+    // Add competitor options
+    const competitors = Object.keys(data.competitors || {});
+    competitors.forEach(competitor => {
+        const option = document.createElement('option');
+        option.value = competitor;
+        option.textContent = competitor;
+        competitorFilter.appendChild(option);
+    });
+    
+    // Add CTA options
+    const ctas = Object.keys(data.charts?.cta_distribution || {});
+    ctas.forEach(cta => {
+        const option = document.createElement('option');
+        option.value = cta;
+        option.textContent = cta.replace(/_/g, ' ');
+        ctaFilter.appendChild(option);
+    });
+}
+
+// Update charts
+function updateCharts(chartsData) {
+    // Destroy existing charts
+    Object.values(charts).forEach(chart => {
+        if (chart) chart.destroy();
+    });
+    
+    // Platform Chart
+    if (chartsData.platform_distribution) {
+        const ctx = document.getElementById('platformChart').getContext('2d');
+        charts.platform = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(chartsData.platform_distribution),
+                datasets: [{
+                    data: Object.values(chartsData.platform_distribution),
+                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#27ae60', '#9b59b6']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    // CTA Chart
+    if (chartsData.cta_distribution) {
+        const ctx = document.getElementById('ctaChart').getContext('2d');
+        charts.cta = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(chartsData.cta_distribution).map(cta => cta.replace(/_/g, ' ')),
+                datasets: [{
+                    data: Object.values(chartsData.cta_distribution),
+                    backgroundColor: '#3498db'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+    
+    // Format Chart
+    if (chartsData.format_distribution) {
+        const ctx = document.getElementById('formatChart').getContext('2d');
+        charts.format = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(chartsData.format_distribution),
+                datasets: [{
+                    data: Object.values(chartsData.format_distribution),
+                    backgroundColor: ['#27ae60', '#e74c3c', '#f39c12', '#9b59b6', '#34495e']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+}
+
+// Update competitor table
+function updateCompetitorTable(competitors) {
+    const tbody = document.querySelector('#competitorTable tbody');
+    tbody.innerHTML = '';
+    
+    Object.entries(competitors).forEach(([name, data]) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><strong>${name}</strong></td>
+            <td>${formatNumber(data.total_ads || 0)}</td>
+            <td>${formatNumber(data.active_ads || 0)}</td>
+            <td>${Object.keys(data.cta_types || {})[0] || '-'}</td>
+            <td>${Object.keys(data.formats || {})[0] || '-'}</td>
+            <td>${formatNumber(data.avg_page_likes || 0)}</td>
+            <td>${formatNumber(data.ig_followers || 0)}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Display ads
+function displayAds() {
+    const adsGrid = document.getElementById('adsGrid');
+    const adsToShow = filteredAds.slice(0, displayedAdsCount + adsPerPage);
+    
+    if (displayedAdsCount === 0) {
+        adsGrid.innerHTML = '';
+    }
+    
+    for (let i = displayedAdsCount; i < adsToShow.length; i++) {
+        const ad = adsToShow[i];
+        const adCard = createAdCard(ad);
+        adsGrid.appendChild(adCard);
+    }
+    
+    displayedAdsCount = adsToShow.length;
+    
+    // Update ads count
+    document.getElementById('adsCount').textContent = `${filteredAds.length} ads`;
+    
+    // Show/hide load more button
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (displayedAdsCount < filteredAds.length) {
+        loadMoreBtn.style.display = 'block';
+    } else {
+        loadMoreBtn.style.display = 'none';
+    }
+}
+
+// Create ad card
+function createAdCard(ad) {
+    const col = document.createElement('div');
+    col.className = 'col-md-4 mb-4';
+    
+    const imageUrl = ad.images && ad.images[0] ? ad.images[0].resized_url || ad.images[0].original_url : '';
+    const platforms = ad.platforms || [];
+    const platformBadges = platforms.map(platform => 
+        `<span class="badge bg-secondary platform-badge">${platform}</span>`
+    ).join('');
+    
+    col.innerHTML = `
+        <div class="card ad-card h-100">
+            ${imageUrl ? `<img src="${imageUrl}" class="ad-image" alt="Ad Creative">` : 
+                '<div class="ad-image bg-light d-flex align-items-center justify-content-center"><i class="fas fa-image text-muted fa-3x"></i></div>'}
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title">${ad.title || 'Untitled Ad'}</h6>
+                    <span class="badge ${ad.is_active ? 'bg-success' : 'bg-secondary'}">${ad.is_active ? 'Active' : 'Inactive'}</span>
+                </div>
+                <p class="card-text text-muted small">${ad.page_name || 'Unknown Advertiser'}</p>
+                <p class="card-text">${(ad.body_text || '').substring(0, 100)}${ad.body_text && ad.body_text.length > 100 ? '...' : ''}</p>
+                <div class="mb-2">
+                    ${ad.cta_type ? `<span class="badge cta-badge">${ad.cta_type.replace(/_/g, ' ')}</span>` : ''}
+                    ${ad.display_format ? `<span class="badge format-badge">${ad.display_format}</span>` : ''}
+                </div>
+                <div class="mb-2">
+                    ${platformBadges}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <button class="btn btn-primary btn-sm" onclick="showAdDetails('${ad.ad_id}')">
+                    <i class="fas fa-eye me-1"></i>View Details
+                </button>
+                ${ad.ad_library_url ? `<a href="${ad.ad_library_url}" target="_blank" class="btn btn-outline-primary btn-sm ms-2">
+                    <i class="fas fa-external-link-alt me-1"></i>Ad Library
+                </a>` : ''}
+            </div>
+        </div>
+    `;
+    
+    return col;
+}
+
+// Show ad details in modal
+function showAdDetails(adId) {
+    const ad = filteredAds.find(a => a.ad_id === adId);
+    if (!ad) return;
+    
+    document.getElementById('adModalTitle').textContent = ad.title || 'Ad Details';
+    document.getElementById('adLibraryLink').href = ad.ad_library_url || '#';
+    
+    const modalBody = document.getElementById('adModalBody');
+    modalBody.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                ${ad.images && ad.images[0] ? `<img src="${ad.images[0].original_url || ad.images[0].resized_url}" class="img-fluid rounded mb-3" alt="Ad Creative">` : ''}
+                <h6>Ad Information</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>Advertiser:</strong></td><td>${ad.page_name || 'Unknown'}</td></tr>
+                    <tr><td><strong>Status:</strong></td><td><span class="badge ${ad.is_active ? 'bg-success' : 'bg-secondary'}">${ad.is_active ? 'Active' : 'Inactive'}</span></td></tr>
+                    <tr><td><strong>CTA:</strong></td><td>${ad.cta_type ? ad.cta_type.replace(/_/g, ' ') : 'None'}</td></tr>
+                    <tr><td><strong>Format:</strong></td><td>${ad.display_format || 'Unknown'}</td></tr>
+                    <tr><td><strong>Platforms:</strong></td><td>${(ad.platforms || []).join(', ')}</td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Ad Content</h6>
+                <div class="mb-3">
+                    <strong>Body Text:</strong>
+                    <p class="mt-2">${ad.body_text || 'No body text'}</p>
+                </div>
+                ${ad.link_url ? `<div class="mb-3"><strong>Link:</strong> <a href="${ad.link_url}" target="_blank">${ad.link_url}</a></div>` : ''}
+                ${ad.caption ? `<div class="mb-3"><strong>Caption:</strong> ${ad.caption}</div>` : ''}
+                
+                <h6>Campaign Details</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>Start Date:</strong></td><td>${ad.start_date ? formatDate(ad.start_date) : 'Unknown'}</td></tr>
+                    <tr><td><strong>End Date:</strong></td><td>${ad.end_date ? formatDate(ad.end_date) : 'Unknown'}</td></tr>
+                    <tr><td><strong>Page Likes:</strong></td><td>${formatNumber(ad.page_likes || 0)}</td></tr>
+                </table>
+            </div>
+        </div>
+    `;
+    
+    new bootstrap.Modal(document.getElementById('adDetailModal')).show();
+}
+
+// Apply filters
+function applyFilters() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const competitorFilter = document.getElementById('competitorFilter').value;
+    const ctaFilter = document.getElementById('ctaFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    filteredAds = (dashboardData.ads || []).filter(ad => {
+        // Search filter
+        if (searchTerm) {
+            const searchableText = [
+                ad.title,
+                ad.body_text,
+                ad.page_name,
+                ad.cta_type
+            ].join(' ').toLowerCase();
+            
+            if (!searchableText.includes(searchTerm)) {
+                return false;
+            }
+        }
+        
+        // Competitor filter
+        if (competitorFilter && ad.page_name !== competitorFilter) {
+            return false;
+        }
+        
+        // CTA filter
+        if (ctaFilter && ad.cta_type !== ctaFilter) {
+            return false;
+        }
+        
+        // Status filter
+        if (statusFilter) {
+            if (statusFilter === 'active' && !ad.is_active) return false;
+            if (statusFilter === 'inactive' && ad.is_active) return false;
+        }
+        
+        return true;
+    });
+    
+    displayedAdsCount = 0;
+    displayAds();
+}
+
+// Clear filters
+function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('competitorFilter').value = '';
+    document.getElementById('ctaFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    
+    filteredAds = dashboardData.ads || [];
+    displayedAdsCount = 0;
+    displayAds();
+}
+
+// Load more ads
+function loadMoreAds() {
+    displayAds();
+}
+
+// Refresh data
+async function refreshData() {
+    await loadDashboardData();
+    showToast('Dashboard data refreshed successfully!', 'success');
+}
+
+// Add event listeners for real-time filtering
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('competitorFilter').addEventListener('change', applyFilters);
+document.getElementById('ctaFilter').addEventListener('change', applyFilters);
+document.getElementById('statusFilter').addEventListener('change', applyFilters);
+</script>
+{% endblock %}
