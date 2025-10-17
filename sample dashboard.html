@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meta Ad Library — Marketing Expert Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<style>
+  :root{
+    --bg:#0b0c10;
+    --panel:#111317;
+    --muted:#9aa4b2;
+    --text:#e6e9ee;
+    --accent:#6ae3ff;
+    --accent-2:#9b8cff;
+    --card:#13161c;
+    --chip:#1a1f27;
+    --border:#222938;
+    --green:#27d07d;
+    --red:#ff5d6c;
+    --yellow:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    background:linear-gradient(180deg,#0b0c10 0%, #0b0c10 70%, #0f1422 100%);
+    color:var(--text);
+  }
+  header{
+    position:sticky; top:0; z-index:5;
+    backdrop-filter: blur(6px);
+    background: rgba(11,12,16,0.75);
+    border-bottom:1px solid var(--border);
+  }
+  .wrap{max-width:1200px; margin:0 auto; padding:16px}
+  .title{
+    display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+  }
+  .title h1{margin:0; font-size:22px; font-weight:700}
+  .meta{
+    display:flex; gap:10px; align-items:center; color:var(--muted); font-size:13px;
+  }
+  .pill{background:var(--chip); border:1px solid var(--border); padding:4px 8px; border-radius:999px}
+  .controls{
+    display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:10px; margin-top:12px;
+  }
+  .control{
+    background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px;
+  }
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+  input[type="search"], select{
+    width:100%; padding:10px; border-radius:8px; border:1px solid var(--border);
+    background:#0f1218; color:var(--text);
+  }
+  .checkboxes{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; padding:6px 10px;
+    border:1px solid var(--border); background:var(--chip); border-radius:999px; cursor:pointer; user-select:none;
+    font-size:13px;
+  }
+  .chip input{accent-color:var(--accent)}
+  main{max-width:1200px; margin:0 auto; padding:16px}
+  .stats{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:10px;
+  }
+  .stat{
+    background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px;
+  }
+  .stat .k{ font-size:22px; font-weight:700 }
+  .stat .s{ color:var(--muted); font-size:12px }
+  .grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; margin-top:16px;
+  }
+  @media (max-width: 1080px){ .grid{grid-template-columns: repeat(2,1fr)} .controls{grid-template-columns:1fr 1fr 1fr 1fr} }
+  @media (max-width: 760px){ .grid{grid-template-columns: 1fr} .controls{grid-template-columns:1fr 1fr} }
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .card .head{display:flex; gap:10px; align-items:center; padding:12px; border-bottom:1px solid var(--border)}
+  .card .head img{width:36px; height:36px; border-radius:8px; object-fit:cover; border:1px solid var(--border)}
+  .card .head .nm{font-weight:700; font-size:14px}
+  .badge{font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--border); background:#0e131c; color:var(--green); margin-left:auto}
+  .media{aspect-ratio: 16/9; background:#0e1218; display:grid; place-items:center}
+  .media img{width:100%; height:100%; object-fit:cover}
+  .body{padding:12px; display:flex; flex-direction:column; gap:8px}
+  .title-line{display:flex; gap:8px; align-items:center; justify-content:space-between}
+  .title-line h3{margin:0; font-size:16px}
+  .muted{color:var(--muted); font-size:12px}
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    color:#081018; border:none; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:700
+  }
+  .btn.secondary{ background:transparent; color:var(--text); border:1px solid var(--border) }
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chips .chip{background:#0f141d}
+  .footer{padding:10px 12px; border-top:1px solid var(--border); display:flex; align-items:center; gap:10px; justify-content:space-between}
+  .link{color:var(--accent); text-decoration:none}
+  .platforms{display:flex; gap:6px; font-size:18px}
+  .table-wrap{overflow:auto; margin-top:14px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th, td{padding:10px; border-bottom:1px solid var(--border); text-align:left}
+  th{color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--panel)}
+  /* Modal */
+  .modal{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.6); z-index:10 }
+  .modal.open{ display:flex }
+  .modal-card{ width:min(920px, 92vw); max-height:88vh; overflow:auto; background:var(--panel); border:1px solid var(--border); border-radius:16px }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; padding:14px; border-bottom:1px solid var(--border) }
+  .modal-body{ padding:14px; display:grid; gap:12px; grid-template-columns: 1.2fr 1fr }
+  @media (max-width: 860px){ .modal-body{grid-template-columns:1fr} }
+  .gallery{display:grid; gap:8px; grid-template-columns: repeat(2, 1fr) }
+  .gallery img{ width:100%; border-radius:10px; border:1px solid var(--border) }
+  .lead{ background:#0f141d; border:1px solid var(--border); border-radius:10px; padding:10px }
+  .lead h4{ margin:0 0 8px 0 }
+  /* Charts */
+  .charts{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:14px }
+  @media (max-width: 1080px){ .charts{ grid-template-columns:1fr } }
+  .chart-card{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title">
+      <h1>Meta Ad Library — Marketing Expert Dashboard</h1>
+      <div class="meta">
+        <span class="pill">JSON → Cards • Filters • Charts • Modal</span>
+        <span class="pill">Ad Types, CTAs, Platforms</span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="control">
+        <label for="search">Search (title / copy / page)</label>
+        <input id="search" type="search" placeholder="e.g., ACCA, CFO, Learn More…" />
+      </div>
+      <div class="control">
+        <label for="advertiser">Advertiser</label>
+        <select id="advertiser"><option value="">All</option></select>
+      </div>
+      <div class="control">
+        <label>Platforms</label>
+        <div class="checkboxes" id="platforms">
+          <label class="chip"><input type="checkbox" value="FACEBOOK" checked/> Facebook</label>
+          <label class="chip"><input type="checkbox" value="INSTAGRAM" checked/> Instagram</label>
+          <label class="chip"><input type="checkbox" value="MESSENGER" checked/> Messenger</label>
+          <label class="chip"><input type="checkbox" value="AUDIENCE_NETWORK" checked/> Audience Network</label>
+        </div>
+      </div>
+      <div class="control">
+        <label for="cta">CTA</label>
+        <select id="cta"><option value="">All</option></select>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap">
+    <div class="stats" id="stats">
+      <div class="stat"><div class="k" id="stat-ads">0</div><div class="s">Active Ads</div></div>
+      <div class="stat"><div class="k" id="stat-pages">0</div><div class="s">Advertisers</div></div>
+      <div class="stat"><div class="k" id="stat-ctas">0</div><div class="s">Unique CTAs</div></div>
+      <div class="stat"><div class="k" id="stat-formats">0</div><div class="s">Formats</div></div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card"><canvas id="chartPlatforms"></canvas></div>
+      <div class="chart-card"><canvas id="chartCTAs"></canvas></div>
+      <div class="chart-card"><canvas id="chartFormats"></canvas></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="table-wrap">
+      <table id="summary">
+        <thead>
+          <tr>
+            <th>Advertiser</th>
+            <th>Active Ads</th>
+            <th>Total (Library)</th>
+            <th>FB Likes</th>
+            <th>IG Followers</th>
+            <th>Verified</th>
+            <th>Top CTA</th>
+            <th>Top Format</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div id="modalTitle" style="font-weight:700"></div>
+      <button class="btn secondary" id="closeModal">Close</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="lead">
+          <h4>Ad Copy</h4>
+          <div id="modalBodyText" class="muted"></div>
+        </div>
+        <div class="lead" id="leadForm" style="display:none">
+          <h4>Lead / Extra Texts</h4>
+          <ul id="leadList"></ul>
+        </div>
+        <div class="lead" id="linksBox" style="display:none">
+          <h4>Extra Links</h4>
+          <ul id="linksList"></ul>
+        </div>
+      </div>
+      <div>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="data" type="application/json">
+[
+    {
+        "ad_archive_id": "755135107070804",
+        "page_id": "307944435735877",
+        "snapshot": {
+            "branded_content": null,
+            "page_id": "307944435735877",
+            "page_is_deleted": false,
+            "page_profile_uri": "https://www.facebook.com/VGLDCA/",
+            "root_reshared_post": null,
+            "byline": null,
+            "disclaimer_label": null,
+            "page_name": "VG Learning Destination",
+            "page_profile_picture_url": "https://scontent-gru1-2.xx.fbcdn.net/v/t39.35426-6/523102119_762365906230919_6444664385014305644_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=108&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=M9eG4TLlewEQ7kNvwF2CL3O&_nc_oc=Adm-x1yEG88_hDsuBzp535XjP3NImKtReq6i0Z8Dci58C7JhgxbPmt_j72nR7uYncxI&_nc_zt=14&_nc_ht=scontent-gru1-2.xx&_nc_gid=ln4X9Pr311nQheGNAsWh-Q&oh=00_AfYB1jSh3biTO5H7GBxUkJMYzXcBMOW2_ImvSyfRZDZoew&oe=68E1CD84",
+            "event": null,
+            "caption": "fb.me",
+            "cta_text": "Sign up",
+            "cards": [],
+            "body": {
+                "text": "🚀 Unlock Your Future with ACCA at VGLD! 🚀\n\n🌟 Your Dream Job is Closer Than You Think! 🌟\n\nAre you ready to explore diverse job opportunities in finance and accounting? With ACCA, you can unlock rewarding career paths and become a sought-after professional in roles such as:\n\n🔹 Financial Analyst\n🔹 Management Accountant\n🔹 Business Analyst\n🔹 Hedge Fund Manager\n🔹 Financial Planner\n🔹 Treasury Funds Specialist\n\n🔝 Why Choose VGLD? 🔝\n✅ Approved Learning Partner (Gold)\n✅ Expert Faculty with Industry Experience\n✅ Comprehensive Study Materials\n✅ Regular Mock Tests & Feedback\n✅ 100% Placement Assistance\n\n🌐 Visit us at: www.vglearningdestination.com\n📞 Call us at: +91-97000 00038\n\n💼 Enroll Now and Take the First Step Towards a Successful Career!\n\n#ACCA #DreamJob #VGLD #CareerInFinance #Big4 #MultinationalCompanies #Accounting #Finance #Education #ProfessionalDevelopment"
+            },
+            "cta_type": "SIGN_UP",
+            "display_format": "IMAGE",
+            "link_description": null,
+            "link_url": "http://fb.me/",
+            "images": [
+                {
+                    "image_crops": [],
+                    "original_image_url": "https://scontent-gru2-2.xx.fbcdn.net/v/t39.35426-6/524555396_2094361711371379_698128937694840603_n.jpg?_nc_cat=106&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=BekyHXAJBeoQ7kNvwGQYwF8&_nc_oc=AdlXjgGdI_Ul9eTFAL8c_KbLesPAM8dpzX4ISipJ_s8QDPDa_IShaowws6zNcQtG78k&_nc_zt=14&_nc_ht=scontent-gru2-2.xx&_nc_gid=ln4X9Pr311nQheGNAsWh-Q&oh=00_AfaTqt4BTEE6QmB9dcuPDBKLPM6VoKYscnjX3vqPIsRzPg&oe=68E1A974",
+                    "resized_image_url": "https://scontent-gru1-2.xx.fbcdn.net/v/t39.35426-6/524691470_24212133585113819_7859751217131220794_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=110&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=-CBsu9KPsAMQ7kNvwEkYVzC&_nc_oc=AdmtMWKf3ItmOSJK_wF5QPyQbClUmtTdboYjVCnYbFICMclcwPN4YfimvxTysH0ca_8&_nc_zt=14&_nc_ht=scontent-gru1-2.xx&_nc_gid=ln4X9Pr311nQheGNAsWh-Q&oh=00_AfY7kFBIvIgEfUZQ0t5hJuBTKTzZmuDdf-ikRWKXStev3A&oe=68E1AE19",
+                    "watermarked_resized_image_url": ""
+                }
+            ],
+            "page_categories": [
+                "Education Service"
+            ],
+            "page_like_count": 312,
+            "title": "Future with ACCA at VGLD",
+            "videos": [],
+            "is_reshared": false,
+            "extra_links": [
+                "https://www.vglearningdestination.com/",
+                "https://www.vglearningdestination.com/privacy-policy",
+                "https://www.vglearningdestination.com/"
+            ],
+            "extra_texts": [
+                {"text": "Dive into a Global Career with ACCA!"},
+                {"text": "✅ Explore global opportunities with ACCA\n✅ Expert insights & exam strategies\n✅ Live Q&A with industry leaders\n✅ Get Scholarship upto ₹87,600/-"},
+                {"text": "Please Enter Your Contact Details"},
+                {"text": "what is your highest qualification?"},
+                {"text": "Graduate/Post Graduate"},
+                {"text": "semi-qualified_ca/cma/cs"},
+                {"text": "qualified_ca/cma/cs"},
+                {"text": "Other"},
+                {"text": "Full name"},
+                {"text": "Email"},
+                {"text": "Phone number"},
+                {"text": "City"},
+                {"text": "State"},
+                {"text": "Terms and Conditions for VG Learning Destination"},
+                {"text": "privacy policy"},
+                {"text": "Thank You, We will connect with you soon- VGLD"},
+                {"text": "You can visit our website or exit the form now."}
+            ],
+            "extra_images": [],
+            "extra_videos": [],
+            "country_iso_code": null,
+            "brazil_tax_id": null,
+            "additional_info": null,
+            "ec_certificates": [],
+            "current_page_name": "VG Learning Destination",
+            "page_entity_type": "PERSON_PROFILE",
+            "page_is_profile_page": false
+        },
+        "is_active": true,
+        "has_user_reported": false,
+        "report_count": null,
+        "menu_items": [],
+        "state_media_run_label": null,
+        "page_is_deleted": false,
+        "page_name": "VG Learning Destination",
+        "gated_type": "ELIGIBLE",
+        "categories": ["UNKNOWN"],
+        "is_aaa_eligible": false,
+        "contains_digital_created_media": false,
+        "reach_estimate": null,
+        "currency": "",
+        "spend": null,
+        "impressions_with_index": {"impressions_text": null, "impressions_index": -1},
+        "end_date": 1759215600,
+        "publisher_platform": ["FACEBOOK","INSTAGRAM","AUDIENCE_NETWORK"],
+        "start_date": 1753513200,
+        "contains_sensitive_content": false,
+        "total_active_time": null,
+        "regional_regulation_data": {
+            "finserv": {"is_deemed_finserv": false,"is_limited_delivery": false},
+            "tw_anti_scam": {"is_limited_delivery": false}
+        },
+        "hide_data_status": "NONE",
+        "fev_info": null,
+        "collation_id": "3987322654862124",
+        "ad_id": null,
+        "archive_types": [],
+        "collation_count": null,
+        "entity_type": "PERSON_PROFILE",
+        "hidden_safety_data": false,
+        "is_profile_page": false,
+        "political_countries": [],
+        "targeted_or_reached_countries": [],
+        "url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=IN&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=307944435735877",
+        "total": 22,
+        "ads_count": 18,
+        "start_date_formatted": "2025-07-26 07:00:00",
+        "end_date_formatted": "2025-09-30 07:00:00",
+        "ad_library_url": "https://www.facebook.com/ads/library/?id=755135107070804",
+        "advertiser": {
+            "page": {
+                "about": {"text": "Helping students to prepare for Direct Tax | International Tax | ACCA | US CPA | US CMA | EA | CIA | CFA | CFP"},
+                "is_delegate_page_with_linked_primary_profile": false,
+                "id": "307944435735877"
+            },
+            "ad_library_page_info": {
+                "page_spend": {"current_week": null,"lifetime_by_disclaimer": [],"weekly_by_disclaimer": [],"is_political_page": false},
+                "page_info": {
+                    "entity_type": "PERSON_PROFILE",
+                    "ig_followers": 13768,
+                    "ig_username": "vinodgupta.classes",
+                    "ig_verification": false,
+                    "likes": 355,
+                    "page_alias": "VGLDCA",
+                    "page_category": "Educational Consultant",
+                    "page_cover_photo": "https://scontent-arn2-1.xx.fbcdn.net/v/t39.30808-6/471737123_122160867854302833_3155248693846582726_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=957871&_nc_ohc=h-g03zCmRTAQ7kNvwFPIFyC&_nc_oc=AdmXfQKy58ZTFTRIilHO6NiqpzXiviOx8xpQReV3q_izP622F0g2yFF0T2MX5w1TBlo&_nc_zt=23&_nc_ht=scontent-arn2-1.xx&_nc_gid=sz4reyNreqAacLQ-kTXozw&oh=00_AfZ4WhmjOA_Mp1__pgyFwDYyCXyOKRHlMgbkSxE_RN45Mg&oe=68E1B19B",
+                    "page_id": "307944435735877",
+                    "page_is_deleted": false,
+                    "page_is_restricted": false,
+                    "page_name": "VG Learning Destination",
+                    "page_profile_uri": "https://www.facebook.com/VGLDCA/",
+                    "page_verification": "NOT_VERIFIED",
+                    "profile_photo": "https://scontent-arn2-1.xx.fbcdn.net/v/t39.30808-1/440004871_122109117302302833_8195801629457707608_n.jpg?stp=dst-jpg_s148x148_tt6&_nc_cat=103&ccb=1-7&_nc_sid=418b77&_nc_ohc=gclLWt1blGUQ7kNvwGjocxK&_nc_oc=AdmJnRamxN8SQ0cnDk3yCMJ22PKOkJemlx7tz_OG-zPiHjJ2pbrbzU8R8wEerUmUAnc&_nc_zt=24&_nc_ht=scontent-arn2-1.xx&_nc_gid=sz4reyNreqAacLQ-kTXozw&oh=00_AfanWMzTNX_b_57uc1vsZKygoAhDRoE9x2T1WZFd-qfSUg&oe=68E1D086",
+                    "is_profile_page": false
+                }
+            }
+        },
+        "violation_types": [],
+        "verified_voice_context": null,
+        "__IMTLENGTH__": 2,
+        "__IMTINDEX__": 1
+    },
+    {
+        "ad_archive_id": "1079173103346840",
+        "page_id": "444407545581102",
+        "snapshot": {
+            "branded_content": null,
+            "page_id": "444407545581102",
+            "page_is_deleted": false,
+            "page_profile_uri": "https://www.facebook.com/ImarticusLearning/",
+            "root_reshared_post": null,
+            "byline": null,
+            "disclaimer_label": null,
+            "page_name": "Imarticus Learning",
+            "page_profile_picture_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/466409817_476996701414711_3510449288215672916_n.jpg?stp=dst-jpg_s60x60_tt6&_nc_cat=110&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=pmG_tXaUu_0Q7kNvwHHi6gk&_nc_oc=AdljFNyVeNaewybrKYafkJJhklPzztT4wUXOtXmform9IhiGLyRsDUGwNWCT6TMzuTg&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfYNo8yflz_eeuOXDpmGlBqDejAWmB-WIRzmqssbrA4eNQ&oe=68E1AE4E",
+            "event": null,
+            "caption": "imarticus.org",
+            "cta_text": "Learn more",
+            "cards": [
+                {
+                    "body": "Your next career move can be the one that defines you. ISB's CFO Programme prepares you to lead with purpose, drive innovation, and make impactful, data-driven decisions. Learn from industry-leading faculty and network with top CXOs. Join us and take your place in the C-Suite. Limited seats available!\n\nVisit our website now to learn more and apply: https://bit.ly/3TncRh8",
+                    "cta_type": "LEARN_MORE",
+                    "caption": "",
+                    "link_description": "Ready to transition into the CFO role? ISB’s 8-month CFO Programme offers leadership coaching, immersive learning, and unparalleled networking opportunities with top CXOs. With a curriculum focused on modern business trends and financial leadership, this programme will help you achieve your career goals. Enrol now and lead with confidence!",
+                    "link_url": "https://imarticus.org/chief-financial-officer-programme-isb/?utm_source=facebook&utm_medium=social&utm_campaignname=finance-traffic&utm_adgroup=isbcfo&utm_campaigntype=facebook-social",
+                    "title": "Embrace Innovation: Become the CFO Who Drives Change",
+                    "cta_text": "Learn More",
+                    "video_hd_url": null,
+                    "video_preview_image_url": null,
+                    "video_sd_url": null,
+                    "watermarked_video_hd_url": null,
+                    "watermarked_video_sd_url": null,
+                    "image_crops": [],
+                    "original_image_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/465889842_1215492263069588_7626385440466828456_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=VVb-x4N2mSkQ7kNvwEwadlQ&_nc_oc=AdnDHtvVGXrh8CSQg0wMJu55N4A5pBigAWDxRvesUU5ssKXnrVgWiN6jT28JdFDMkEc&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfYxGqOZTI1ruONFNZkr9hp654gwOWq0szyroBZcoyxRsw&oe=68E1B2F9",
+                    "resized_image_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/465998053_3896912427212527_9004104540224219447_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=103&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=mOv7S0XlBpMQ7kNvwESIyK-&_nc_oc=Adk2CCiz4cyPoOuZoQYu6u3oyuumadUJpZO3R5ZrD78TBCCn8242j__Qmk4XFcQd754&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfaMYHo27R9F_CbLjuF0PJcEkcITZgbQQlEjYvF5aXH8Qw&oe=68E1BEBC",
+                    "watermarked_resized_image_url": ""
+                },
+                {
+                    "body": "Your next career move can be the one that defines you. ISB's CFO Programme prepares you to lead with purpose, drive innovation, and make impactful, data-driven decisions. Learn from industry-leading faculty and network with top CXOs. Join us and take your place in the C-Suite. Limited seats available!\n\nVisit our website now to learn more and apply: https://bit.ly/3TncRh8",
+                    "cta_type": "LEARN_MORE",
+                    "caption": "",
+                    "link_description": "Ready to transition into the CFO role? ISB’s 8-month CFO Programme offers leadership coaching, immersive learning, and unparalleled networking opportunities with top CXOs. With a curriculum focused on modern business trends and financial leadership, this programme will help you achieve your career goals. Enrol now and lead with confidence!",
+                    "link_url": "https://imarticus.org/chief-financial-officer-programme-isb/?utm_source=facebook&utm_medium=social&utm_campaignname=finance-traffic&utm_adgroup=isbcfo&utm_campaigntype=facebook-social",
+                    "title": "Embrace Innovation: Become the CFO Who Drives Change",
+                    "cta_text": "Learn More",
+                    "video_hd_url": null,
+                    "video_preview_image_url": null,
+                    "video_sd_url": null,
+                    "watermarked_video_hd_url": null,
+                    "watermarked_video_sd_url": null,
+                    "image_crops": [],
+                    "original_image_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/465999347_1779890172764894_3862685695309369583_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=eiGAdraFqsQQ7kNvwH2bEan&_nc_oc=AdnmYtg2UEJo_uw9ve45EWsL6HsAngo-hIS1J0jvOQ6jEL8xW1_wsAlKs5SBDPyExXw&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfbfYZkLp5kLPlWsmqMA23Gw9Zh4lT5c7HnQ4ytkY6F-QQ&oe=68E1AF03",
+                    "resized_image_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/466006719_1607131326575787_941935189681238912_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=110&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=OozrzdQx5ZoQ7kNvwH_nFO2&_nc_oc=Adm_LVpHI5dSdvCSSxbHDDgHf8BlVgt7c_HQRIJSl59wxnH580mP3sxyG2MkxQh0MaA&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfbNnGr05DDYgueAFCjACcusI6VWR8aCgeCpGtXQ4WhVBg&oe=68E1D733",
+                    "watermarked_resized_image_url": ""
+                },
+                {
+                    "body": "Your next career move can be the one that defines you. ISB's CFO Programme prepares you to lead with purpose, drive innovation, and make impactful, data-driven decisions. Learn from industry-leading faculty and network with top CXOs. Join us and take your place in the C-Suite. Limited seats available!\n\nVisit our website now to learn more and apply: https://bit.ly/3TncRh8",
+                    "cta_type": "LEARN_MORE",
+                    "caption": "",
+                    "link_description": "Ready to transition into the CFO role? ISB’s 8-month CFO Programme offers leadership coaching, immersive learning, and unparalleled networking opportunities with top CXOs. With a curriculum focused on modern business trends and financial leadership, this programme will help you achieve your career goals. Enrol now and lead with confidence!",
+                    "link_url": "https://imarticus.org/chief-financial-officer-programme-isb/?utm_source=facebook&utm_medium=social&utm_campaignname=finance-traffic&utm_adgroup=isbcfo&utm_campaigntype=facebook-social",
+                    "title": "Embrace Innovation: Become the CFO Who Drives Change",
+                    "cta_text": "Learn More",
+                    "video_hd_url": null,
+                    "video_preview_image_url": null,
+                    "video_sd_url": null,
+                    "watermarked_video_hd_url": null,
+                    "watermarked_video_sd_url": null,
+                    "image_crops": [],
+                    "original_image_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/465815932_1045178214030365_1952670446853174235_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=j6eFHSX7BN4Q7kNvwGLcvHA&_nc_oc=Adlv-sf_vKkHqa2tugLOUICEp4aheE9pw7gMIHhq8p2MCS6e8SCTEqEu4PmGijrVmr8&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfaYo1hcZac3jIM-Cr2Pda6xfX_FbDab6anDJE6UNOAP4w&oe=68E1CFCB",
+                    "resized_image_url": "https://scontent-jnb2-1.xx.fbcdn.net/v/t39.35426-6/466104387_1371981997113067_3847039767401535082_n.jpg?stp=dst-jpg_s600x600_tt6&_nc_cat=100&ccb=1-7&_nc_sid=c53f8f&_nc_ohc=rgha-bEgbaAQ7kNvwEl9lYS&_nc_oc=Admeu-aQAw4KIrNqw3MNufBykXY_Rv9m8KAm2RPHhIR_B_JS2kMpnEzXSTkUXlbHmqI&_nc_zt=14&_nc_ht=scontent-jnb2-1.xx&_nc_gid=uW0yLAgl_m-9mZ8PrX0gNQ&oh=00_AfZdassRaQW9cuRmgXaXt34Y0anc-Z1A7zLug42KRGX54g&oe=68E1B58B",
+                    "watermarked_resized_image_url": ""
+                }
+            ],
+            "body": { "text": "{{product.brand}}" },
+            "cta_type": "LEARN_MORE",
+            "display_format": "DCO",
+            "link_description": "{{product.description}}",
+            "link_url": "https://imarticus.org/chief-financial-officer-programme-isb/?utm_source=facebook&utm_medium=social&utm_campaignname=finance-traffic&utm_adgroup=isbcfo&utm_campaigntype=facebook-social",
+            "images": [],
+            "page_categories": [ "Education website" ],
+            "page_like_count": 811370,
+            "title": "{{product.name}}",
+            "videos": [],
+            "is_reshared": false,
+            "extra_links": [],
+            "extra_texts": [],
+            "extra_images": [],
+            "extra_videos": [],
+            "country_iso_code": null,
+            "brazil_tax_id": null,
+            "additional_info": null,
+            "ec_certificates": [],
+            "current_page_name": "Imarticus Learning",
+            "page_entity_type": "PERSON_PROFILE",
+            "page_is_profile_page": false
+        },
+        "is_active": true,
+        "has_user_reported": false,
+        "report_count": null,
+        "menu_items": [],
+        "state_media_run_label": null,
+        "page_is_deleted": false,
+        "page_name": "Imarticus Learning",
+        "gated_type": "ELIGIBLE",
+        "categories": ["UNKNOWN"],
+        "is_aaa_eligible": false,
+        "contains_digital_created_media": false,
+        "reach_estimate": null,
+        "currency": "",
+        "spend": null,
+        "impressions_with_index": {"impressions_text": null, "impressions_index": -1},
+        "end_date": 1758610800,
+        "publisher_platform": ["FACEBOOK","INSTAGRAM","AUDIENCE_NETWORK","MESSENGER"],
+        "start_date": 1730966400,
+        "contains_sensitive_content": false,
+        "total_active_time": null,
+        "regional_regulation_data": {
+            "finserv": {"is_deemed_finserv": false,"is_limited_delivery": false},
+            "tw_anti_scam": {"is_limited_delivery": false}
+        },
+        "hide_data_status": "NONE",
+        "fev_info": null,
+        "collation_id": "879183894282794",
+        "ad_id": null,
+        "archive_types": [],
+        "collation_count": 1,
+        "entity_type": "PERSON_PROFILE",
+        "hidden_safety_data": false,
+        "is_profile_page": false,
+        "political_countries": [],
+        "targeted_or_reached_countries": [],
+        "url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=IN&is_targeted_country=false&media_type=all&search_type=page&view_all_page_id=444407545581102",
+        "total": 27,
+        "ads_count": 19,
+        "start_date_formatted": "2024-11-07 08:00:00",
+        "end_date_formatted": "2025-09-23 07:00:00",
+        "ad_library_url": "https://www.facebook.com/ads/library/?id=1079173103346840",
+        "advertiser": {
+            "page": {
+                "about": {
+                    "text": "Learn. Grow. Succeed!\nTransform your career with outcome-led courses in Finance, Data, Management & more.\n1M+Learners Impacted – You Could Be Next\n"
+                },
+                "is_delegate_page_with_linked_primary_profile": false,
+                "id": "444407545581102"
+            },
+            "ad_library_page_info": {
+                "page_spend": {"current_week": null,"lifetime_by_disclaimer": [],"weekly_by_disclaimer": [],"is_political_page": false},
+                "page_info": {
+                    "entity_type": "PERSON_PROFILE",
+                    "ig_followers": 93449,
+                    "ig_username": "imarticus",
+                    "ig_verification": true,
+                    "likes": 805862,
+                    "page_alias": "ImarticusLearning",
+                    "page_category": "Education website",
+                    "page_cover_photo": "https://scontent-hou1-1.xx.fbcdn.net/v/t39.30808-6/310228276_5714010555287415_8271790161590029807_n.png?_nc_cat=102&ccb=1-7&_nc_sid=957871&_nc_ohc=zgRuDfEeQskQ7kNvwFqOGAN&_nc_oc=Adkcbn5DxvOkSDq1g85lIXmLOYwNeAjUCDoc8fOdgOrc-AF7nXnKyVSWyV4hSoZLr1Q&_nc_zt=23&_nc_ht=scontent-hou1-1.xx&_nc_gid=Afxtb-cASD5O0nj2T5lXoQ&oh=00_AfbXwsQ3IeTvN6B9AFxk9EWDBgLxfffxG1gTs01IEfeC9g&oe=68E1C029",
+                    "page_id": "444407545581102",
+                    "page_is_deleted": false,
+                    "page_is_restricted": false,
+                    "page_name": "Imarticus Learning",
+                    "page_profile_uri": "https://www.facebook.com/ImarticusLearning/",
+                    "page_verification": "BLUE_VERIFIED",
+                    "profile_photo": "https://scontent-hou1-1.xx.fbcdn.net/v/t39.30808-1/277347868_5171951719493304_8049263436006115743_n.jpg?stp=dst-jpg_s148x148_tt6&_nc_cat=104&ccb=1-7&_nc_sid=418b77&_nc_ohc=4AaA7W8yR-0Q7kNvwEAg865&_nc_oc=AdkZXbSF-kIprvUBNald9PRHcSQaJSEm83T9A21sUJN7IIy7cIj3LEQpnCycclljrEI&_nc_zt=24&_nc_ht=scontent-hou1-1.xx&_nc_gid=Afxtb-cASD5O0nj2T5lXoQ&oh=00_AfbVOB40Vcdqt8Zda-GapMxm3qtNDsK0Hl2OFhQPxhs0AQ&oe=68E1B2C0",
+                    "is_profile_page": false
+                }
+            }
+        },
+        "violation_types": [],
+        "verified_voice_context": null,
+        "__IMTLENGTH__": 2,
+        "__IMTINDEX__": 2
+    }
+]
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const DATA = JSON.parse(document.getElementById('data').textContent);
+
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  const grid = $('#grid');
+  const advertiserSel = $('#advertiser');
+  const ctaSel = $('#cta');
+  const searchInput = $('#search');
+  const platformBox = $('#platforms');
+
+  // Build lookups
+  const advertisers = [...new Set(DATA.map(d => d.page_name))].sort();
+  const ctas = [...new Set(DATA.map(d => d.snapshot?.cta_type).filter(Boolean))].sort();
+  advertisers.forEach(a => {
+    const op = document.createElement('option'); op.value=a; op.textContent=a; advertiserSel.appendChild(op);
+  });
+  ctas.forEach(c => {
+    const op = document.createElement('option'); op.value=c; op.textContent=c.replace(/_/g,' '); ctaSel.appendChild(op);
+  });
+
+  function platformEmoji(p){
+    switch(p){
+      case 'FACEBOOK': return '📘';
+      case 'INSTAGRAM': return '📸';
+      case 'MESSENGER': return '💬';
+      case 'AUDIENCE_NETWORK': return '🖧';
+      default: return '🗂️';
+    }
+  }
+
+  function fmtDate(s){ if(!s) return '—'; const d = new Date(s.replace(' ','T')); return d.toLocaleDateString(); }
+
+  function renderCards(rows){
+    grid.innerHTML = '';
+    rows.forEach((d, idx) => {
+      const s = d.snapshot || {};
+      const pic = s.page_profile_picture_url || s.profile_photo;
+      const title = s.title || '(No title)';
+      const bodyText = (s.body && s.body.text) ? s.body.text : '';
+      const cta = s.cta_type || d.snapshot?.cta_text || d.cta_type || '—';
+      const fmt = s.display_format || '—';
+      const platforms = d.publisher_platform || [];
+      const imgSrc =
+        (s.images && s.images[0] && (s.images[0].resized_image_url || s.images[0].original_image_url)) ||
+        (s.cards && s.cards[0] && (s.cards[0].resized_image_url || s.cards[0].original_image_url)) || null;
+      const active = d.is_active ? 'ACTIVE ✅' : 'INACTIVE ⛔';
+      const period = `${fmtDate(d.start_date_formatted)} → ${fmtDate(d.end_date_formatted)}`;
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="head">
+          <img src="${pic || ''}" alt="profile" onerror="this.style.display='none'"/>
+          <div>
+            <div class="nm">${d.page_name || s.page_name || '—'}</div>
+            <div class="muted">${s.page_categories?.[0] || d.categories?.join(', ') || ''}</div>
+          </div>
+          <div class="badge">${active}</div>
+        </div>
+        <div class="media">${imgSrc ? `<img src="${imgSrc}" alt="creative">` : '<div class="muted">No creative</div>'}</div>
+        <div class="body">
+          <div class="title-line">
+            <h3>${title}</h3>
+            <span class="pill">${fmt}</span>
+          </div>
+          <div class="muted">${bodyText ? bodyText.slice(0,160).replace(/\n/g,' ') + (bodyText.length>160?'…':'') : '—'}</div>
+          <div class="row">
+            <span class="pill">CTA: ${cta.replace(/_/g,' ')}</span>
+            <div class="platforms">${platforms.map(p => `<span title="${p}">${platformEmoji(p)}</span>`).join('')}</div>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="muted">Period: ${period}</div>
+          <div class="row">
+            <a class="btn secondary" href="${d.ad_library_url}" target="_blank" rel="noopener">View in Library</a>
+            <button class="btn" data-idx="${idx}">View details</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // bind modal buttons
+    $$('.card .btn[data-idx]').forEach(btn => btn.addEventListener('click', e => openModal(rows[+btn.dataset.idx])));
+  }
+
+  function filterData(){
+    const q = searchInput.value.trim().toLowerCase();
+    const adv = advertiserSel.value;
+    const cta = ctaSel.value;
+    const platformsChecked = new Set($$('#platforms input:checked').map(i=>i.value));
+    return DATA.filter(d => {
+      const s = d.snapshot || {};
+      if (adv && (d.page_name !== adv)) return false;
+      if (cta && (s.cta_type !== cta)) return false;
+      if (platformsChecked.size && d.publisher_platform){
+        const has = d.publisher_platform.some(p => platformsChecked.has(p));
+        if (!has) return false;
+      }
+      if (q){
+        const hay = [
+          d.page_name, s.title, s.body?.text, s.link_description, s.caption, s.page_name
+        ].filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function updateStats(rows){
+    $('#stat-ads').textContent = rows.length.toString();
+    $('#stat-pages').textContent = new Set(rows.map(r => r.page_name)).size.toString();
+    $('#stat-ctas').textContent = new Set(rows.map(r => r.snapshot?.cta_type).filter(Boolean)).size.toString();
+    $('#stat-formats').textContent = new Set(rows.map(r => r.snapshot?.display_format).filter(Boolean)).size.toString();
+  }
+
+  function summarize(rows){
+    const byPage = {};
+    rows.forEach(r => {
+      const key = r.page_name;
+      const s = r.snapshot||{};
+      const cta = s.cta_type || '—';
+      const fmt = s.display_format || '—';
+      byPage[key] ??= {
+        page: key,
+        active: 0,
+        total: r.total ?? 0,
+        likes: s.page_like_count ?? r.snapshot?.page_like_count ?? 0,
+        ig: r.advertiser?.ad_library_page_info?.page_info?.ig_followers ?? 0,
+        verified: r.advertiser?.ad_library_page_info?.page_info?.page_verification ?? '—',
+        ctas: {},
+        formats: {}
+      };
+      byPage[key].active += (r.is_active ? 1 : 0);
+      byPage[key].ctas[cta] = (byPage[key].ctas[cta]||0)+1;
+      byPage[key].formats[fmt] = (byPage[key].formats[fmt]||0)+1;
+    });
+    const rowsOut = Object.values(byPage).map(v => {
+      const topCta = Object.entries(v.ctas).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+      const topFmt = Object.entries(v.formats).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+      return [v.page, v.active, v.total, v.likes, v.ig, v.verified, topCta.replace(/_/g,' '), topFmt];
+    });
+    const tbody = $('#summary tbody'); tbody.innerHTML = '';
+    rowsOut.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = r.map((c,i)=> i===0? `<td><strong>${c}</strong></td>` : `<td>${c}</td>`).join('');
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Charts
+  let chartPlatforms, chartCTAs, chartFormats;
+  function updateCharts(rows){
+    const platCounts = {};
+    const ctaCounts = {};
+    const fmtCounts = {};
+    rows.forEach(r => {
+      (r.publisher_platform||[]).forEach(p => platCounts[p]=(platCounts[p]||0)+1);
+      const c = r.snapshot?.cta_type || '—'; ctaCounts[c]=(ctaCounts[c]||0)+1;
+      const f = r.snapshot?.display_format || '—'; fmtCounts[f]=(fmtCounts[f]||0)+1;
+    });
+    const mk = (ctx, labels, data, type='bar') => new Chart(ctx, {
+      type, data: { labels, datasets: [{ label: '', data }] },
+      options: { plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true } } }
+    });
+
+    const platLabels = Object.keys(platCounts), platData = Object.values(platCounts);
+    const ctaLabels = Object.keys(ctaCounts).map(s=>s.replace(/_/g,' ')), ctaData = Object.values(ctaCounts);
+    const fmtLabels = Object.keys(fmtCounts), fmtData = Object.values(fmtCounts);
+
+    chartPlatforms?.destroy(); chartCTAs?.destroy(); chartFormats?.destroy();
+    chartPlatforms = mk($('#chartPlatforms'), platLabels, platData, 'bar');
+    chartCTAs = mk($('#chartCTAs'), ctaLabels, ctaData, 'doughnut');
+    chartFormats = mk($('#chartFormats'), fmtLabels, fmtData, 'bar');
+  }
+
+  function openModal(rec){
+    const s = rec.snapshot||{};
+    $('#modalTitle').textContent = s.title || rec.page_name || 'Ad Details';
+    $('#modalBodyText').textContent = (s.body?.text || '—');
+    const gallery = $('#gallery'); gallery.innerHTML = '';
+    const imgs = [
+      ...(s.images||[]).map(i=> i.resized_image_url || i.original_image_url).filter(Boolean),
+      ...(s.cards||[]).map(c=> c.resized_image_url || c.original_image_url).filter(Boolean),
+      ...(s.extra_images||[])
+    ];
+    imgs.forEach(src => {
+      const im = document.createElement('img'); im.src = src; im.alt = 'creative'; gallery.appendChild(im);
+    });
+    const lead = s.extra_texts || [];
+    if (lead.length){ $('#leadForm').style.display='block'; const ul = $('#leadList'); ul.innerHTML=''; lead.forEach(t => {
+      const li = document.createElement('li'); li.textContent = (t.text || t); ul.appendChild(li);
+    }); } else { $('#leadForm').style.display='none'; }
+    const xlinks = s.extra_links || [];
+    if (xlinks.length){ $('#linksBox').style.display='block'; const ul = $('#linksList'); ul.innerHTML=''; xlinks.forEach(h => {
+      const li = document.createElement('li'); li.innerHTML = `<a class="link" href="${h}" target="_blank" rel="noopener">${h}</a>`; ul.appendChild(li);
+    }); } else { $('#linksBox').style.display='none'; }
+
+    $('#modal').classList.add('open');
+  }
+  $('#closeModal').addEventListener('click', ()=> $('#modal').classList.remove('open'));
+  $('#modal').addEventListener('click', (e)=> { if (e.target.id === 'modal') $('#modal').classList.remove('open'); });
+
+  // events
+  [searchInput, advertiserSel, ctaSel].forEach(el => el.addEventListener('input', refresh));
+  $$('#platforms input').forEach(el => el.addEventListener('change', refresh));
+
+  function refresh(){
+    const rows = filterData();
+    renderCards(rows);
+    updateStats(rows);
+    summarize(rows);
+    updateCharts(rows);
+  }
+
+  // initial render
+  refresh();
+</script>
+</body>
+</html>
