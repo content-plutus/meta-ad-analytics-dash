@@ -30,9 +30,9 @@ class Config:
     """Main configuration class"""
     
     # API Configuration
-    APIFY_API_TOKEN = os.getenv("APIFY_API_TOKEN", "os.getenv("APIFY_API_TOKEN")")
+    APIFY_API_TOKEN = os.getenv("APIFY_API_TOKEN")
     APIFY_ACTOR_ID = "XtaWFhbtfxyzqrFmd"  # Facebook Ads Library Scraper
-    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AIzaSyA0IgSuyeX1SgrKprlF10frjzHhjahVLHA")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
     
     # Default Scraping Parameters
     DEFAULT_COUNTRY_CODE = "ALL"

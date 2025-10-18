@@ -1,7 +1,8 @@
+import os
 from apify_client import ApifyClient
 
 # Initialize the ApifyClient with your API token
-client = ApifyClient("os.getenv("APIFY_API_TOKEN")")
+client = ApifyClient(os.getenv("APIFY_API_TOKEN"))
 
 # Prepare the Actor input
 run_input = {
