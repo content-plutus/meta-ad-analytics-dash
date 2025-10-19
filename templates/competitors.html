@@ -4,36 +4,155 @@
 
 {% block extra_css %}
 <style>
-    .competitor-card {
+    .metric-card {
+        position: relative;
+        height: 100%;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-primary);
+        background: var(--bg-primary);
+        box-shadow: var(--shadow-sm);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .metric-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+    }
+
+    .metric-number {
+        font-size: 2.6rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+        margin-bottom: 0.3rem;
+    }
+
+    .metric-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+    }
+
+    .metric-card--emerald {
+        border-left: 3px solid var(--success);
+    }
+
+    .metric-card--rose {
+        border-left: 3px solid var(--error);
+    }
+
+    .metric-card--sky {
+        border-left: 3px solid var(--info);
+    }
+
+    .metric-card--amber {
+        --metric-gradient: linear-gradient(to right, rgba(255, 237, 213, 0.85), rgba(254, 215, 170, 0.4), rgba(255, 237, 213, 0.2));
+    }
+
+    .filters-card {
         border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 18px;
-        transition: all 0.25s ease;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: none;
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .filters-card:hover {
+        transform: none;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        border-color: rgba(226, 232, 240, 0.8);
+    }
+
+    .filters-card-title {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 32px;
+        letter-spacing: -0.6px;
+        color: #020817;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .filters-card-title i {
+        color: #2563EB;
+    }
+
+    .filters-card-body {
+        font-size: 18px;
+        line-height: 28px;
+        color: var(--text-secondary);
+        padding: 1.75rem;
+    }
+
+    .competitor-card {
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-lg);
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
         position: relative;
         overflow: hidden;
-        background: #ffffff;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        background: var(--bg-primary);
+        box-shadow: var(--shadow-sm);
     }
     
     .competitor-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 26px 48px rgba(37, 99, 235, 0.18);
-        border-color: rgba(37, 99, 235, 0.2);
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--border-secondary);
     }
     
     .competitor-card .card-body {
         padding: 1.75rem;
-        font-family: 'Nunito Sans', 'Instrument Serif', serif;
+        font-family: 'Nunito Sans', sans-serif;
         font-size: 18px;
         line-height: 28px;
-        color: #4B5563;
+        color: var(--text-secondary);
     }
     
     .competitor-card h5.card-title {
-        font-family: 'Instrument Serif', serif;
-        font-size: 2.4rem;
-        letter-spacing: -0.5px;
-        color: #111827;
-        margin-bottom: 1rem;
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        font-style: normal;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .competitor-card h5.card-title .competitor-name__label {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .competitor-card h5.card-title .competitor-name__meta {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 400;
+        color: var(--text-tertiary);
     }
     
     .competitor-card.inactive {
@@ -103,29 +222,6 @@
         color: #1D4ED8;
     }
     
-    .competitor-stats {
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(79, 70, 229, 0.89));
-        color: #ffffff;
-        border-radius: 18px;
-        padding: 1.75rem;
-        text-align: center;
-        font-family: 'Nunito Sans', sans-serif;
-    }
-    
-    .stats-number {
-        font-size: 2.4rem;
-        font-weight: 700;
-        display: block;
-        margin-bottom: 0.25rem;
-    }
-    
-    .stats-label {
-        font-size: 0.95rem;
-        opacity: 0.9;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-    
     .page-lead {
         font-family: 'Nunito Sans', 'Instrument Serif', serif;
         font-size: 18px;
@@ -139,51 +235,52 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h1 class="page-heading page-heading--left">Competitor Management</h1>
-                <p class="page-subheading-secondary page-subheading-secondary--left" style="margin-bottom: 1.5rem;">
-                    Monitor and analyze Meta ads from your competitors in real-time
-                </p>
-            </div>
-            <button class="btn btn-primary btn-lg" onclick="showAddCompetitorModal()">
-                <i class="fas fa-plus me-2"></i>Add Competitor
-            </button>
-        </div>
+        <h1 class="page-heading page-heading--left">Competitor Management</h1>
+        <p class="page-subheading-secondary page-subheading-secondary--left" style="margin-bottom: 1.5rem;">
+            Monitor and analyze Meta ads from your competitors in real-time
+        </p>
     </div>
 </div>
 
 <!-- Statistics -->
-<div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="competitor-stats">
-            <span class="stats-number" id="totalCompetitors">0</span>
-            <div class="stats-label">Total Competitors</div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4" id="competitorMetricsRow">
+    <div class="col">
+        <div class="metric-card metric-card--emerald h-100">
+            <div class="metric-title">Total Competitors</div>
+            <span class="metric-number" id="totalCompetitors">0</span>
+            <div class="metric-label">Total Competitors</div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="competitor-stats">
-            <span class="stats-number" id="activeCompetitors">0</span>
-            <div class="stats-label">Active</div>
+    <div class="col">
+        <div class="metric-card metric-card--sky h-100">
+            <div class="metric-title">Active Competitors</div>
+            <span class="metric-number" id="activeCompetitors">0</span>
+            <div class="metric-label">Active Competitors</div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="competitor-stats">
-            <span class="stats-number" id="categoriesCount">0</span>
-            <div class="stats-label">Categories</div>
+    <div class="col">
+        <div class="metric-card metric-card--amber h-100">
+            <div class="metric-title">Categories Tracked</div>
+            <span class="metric-number" id="categoriesCount">0</span>
+            <div class="metric-label">Categories</div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="competitor-stats">
-            <span class="stats-number" id="highPriorityCount">0</span>
-            <div class="stats-label">High Priority</div>
+    <div class="col">
+        <div class="metric-card metric-card--rose h-100">
+            <div class="metric-title">High Priority</div>
+            <span class="metric-number" id="highPriorityCount">0</span>
+            <div class="metric-label">High Priority</div>
         </div>
     </div>
 </div>
 
 <!-- Filters -->
-<div class="card mb-4" style="font-family: 'Nunito Sans', sans-serif;">
-    <div class="card-body" style="font-size: 18px; line-height: 28px; color: #4B5563;">
+<div class="card filters-card mb-4">
+    <div class="card-body filters-card-body">
+        <div class="filters-card-title">
+            <i class="fas fa-filter"></i>
+            Filters
+        </div>
         <div class="row">
             <div class="col-md-4 mb-3">
                 <label for="categoryFilter" class="form-label">Filter by Category</label>
@@ -408,7 +505,7 @@ function createCompetitorCard(competitor) {
             <div class="card-body d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <h5 class="card-title">${competitor.name}</h5>
+                        <h5 class="card-title"><span class="competitor-name__label">${competitor.name}</span></h5>
                         <div class="d-flex flex-wrap gap-2">
                             <span class="${statusPillClass}"><span>${competitor.active ? '🟢' : '⚪'}</span>${statusLabel}</span>
                             <span class="${priorityClass}"><span>${competitor.priority === 'high' ? '🔥' : competitor.priority === 'low' ? '🌱' : '⚖️'}</span>${competitor.priority.charAt(0).toUpperCase() + competitor.priority.slice(1)} Priority</span>

@@ -4,28 +4,180 @@
 
 {% block extra_css %}
 <style>
-    .scraping-card {
-        border-left: 4px solid var(--secondary-color);
+    .scraping-card,
+    .scraping-history-card {
+        background: var(--bg-primary);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-primary);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+    }
+    
+    .scraping-card:hover,
+    .scraping-history-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
     }
     
     .competitor-selection {
-        max-height: 300px;
+        max-height: 320px;
         overflow-y: auto;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
-        padding: 1rem;
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-lg);
+        padding: 1.1rem;
+        background: var(--bg-primary);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
     
     .competitor-checkbox {
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .competitor-entry {
+        padding: 16px;
+        border-radius: var(--radius-md);
+        transition: background-color var(--duration-base) var(--ease-out);
+    }
+
+    .competitor-entry:hover {
+        background: var(--neutral-50);
+    }
+
+    .competitor-entry__info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-family: 'Nunito Sans', sans-serif;
+        color: var(--text-primary);
+    }
+
+    .competitor-entry__category {
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--text-secondary);
+    }
+
+    .competitor-entry__name {
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .competitor-entry__tagline {
+        font-size: 14px;
+        line-height: 22px;
+        color: var(--text-secondary);
+        margin: 2px 0 0 0;
+    }
+
+    .competitor-entry__status {
+        min-width: 100px;
+        text-align: right;
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+    
+    .section-heading {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 32px;
+        letter-spacing: -0.6px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .section-heading.section-heading--compact {
+        font-size: 20px;
+        line-height: 28px;
+        letter-spacing: -0.4px;
+        margin-bottom: 0;
+    }
+
+    .card-heading-sm {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--text-primary);
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .card-heading-sm.justify-content-center {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .card-heading-sm i {
+        font-size: 16px;
+        color: var(--brand-primary);
+    }
+
+    .preset-title-sm {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 4px auto 0 auto;
+    }
+
+    .preset-description {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 14px;
+        line-height: 22px;
+        color: #374151;
+        margin: 4px 0 0 0;
+    }
+
+    .parameter-section {
+        background: var(--bg-primary);
+        border-radius: var(--radius-lg);
+        padding: 1.85rem;
+        margin-bottom: 1.35rem;
+        border: 1px solid var(--border-primary);
+        box-shadow: var(--shadow-sm);
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .parameter-section p,
+    .parameter-section label,
+    .parameter-section small,
+    .parameter-section .form-text {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 18px;
+        line-height: 28px;
+        color: var(--text-secondary);
     }
     
     .progress-section {
         display: none;
-        background: #f8f9fa;
-        border-radius: 10px;
-        padding: 1.5rem;
-        margin-top: 1rem;
+        background: var(--bg-primary);
+        border-radius: var(--radius-lg);
+        padding: 1.7rem;
+        margin-top: 1.4rem;
+        border: 1px solid var(--border-primary);
+        box-shadow: var(--shadow-sm);
+        font-family: 'Nunito Sans', sans-serif;
     }
     
     .progress-section.active {
@@ -41,73 +193,121 @@
     }
     
     .status-running {
-        background-color: var(--warning-color);
+        background-color: #F59E0B;
         animation: pulse 1.5s infinite;
     }
     
     .status-completed {
-        background-color: var(--success-color);
+        background-color: #16A34A;
     }
     
     .status-error {
-        background-color: var(--danger-color);
+        background-color: #DC2626;
     }
     
     @keyframes pulse {
-        0% { opacity: 1; }
-        50% { opacity: 0.5; }
-        100% { opacity: 1; }
-    }
-    
-    .parameter-section {
-        background: white;
-        border-radius: 10px;
-        padding: 1.5rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.6; transform: scale(0.95); }
+        100% { opacity: 1; transform: scale(1); }
     }
     
     .results-section {
-        background: #e8f5e8;
-        border: 1px solid #c3e6c3;
-        border-radius: 10px;
-        padding: 1.5rem;
-        margin-top: 1rem;
+        background: rgba(22, 163, 74, 0.1);
+        border: 1px solid rgba(22, 163, 74, 0.25);
+        border-radius: 16px;
+        padding: 1.6rem;
+        margin-top: 1.25rem;
+        color: #1d9854;
+        font-family: 'Nunito Sans', sans-serif;
     }
     
     .error-section {
-        background: #ffeaea;
-        border: 1px solid #ffcccb;
-        border-radius: 10px;
-        padding: 1.5rem;
-        margin-top: 1rem;
+        background: rgba(220, 38, 38, 0.08);
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        border-radius: 16px;
+        padding: 1.6rem;
+        margin-top: 1.25rem;
+        color: #b4232c;
+        font-family: 'Nunito Sans', sans-serif;
     }
     
     .log-output {
-        background: #1a1a1a;
-        color: #00ff00;
-        font-family: 'Courier New', monospace;
-        font-size: 0.9rem;
-        padding: 1rem;
-        border-radius: 8px;
-        max-height: 300px;
+        background: #101323;
+        color: #86ffb2;
+        font-family: 'Nunito Sans', 'Courier New', monospace;
+        font-size: 16px;
+        line-height: 26px;
+        padding: 1.1rem;
+        border-radius: 16px;
+        max-height: 320px;
         overflow-y: auto;
         white-space: pre-wrap;
+        border: 1px solid rgba(134, 255, 178, 0.2);
+        box-shadow: inset 0 0 35px rgba(134, 255, 178, 0.08);
     }
     
     .quick-preset {
         cursor: pointer;
         transition: all 0.3s ease;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 16px;
+        background: rgba(246, 248, 255, 0.85);
+        font-family: 'Nunito Sans', sans-serif;
     }
     
     .quick-preset:hover {
-        background-color: #e3f2fd;
-        border-color: var(--secondary-color);
+        background: rgba(37, 99, 235, 0.08);
+        border-color: rgba(37, 99, 235, 0.35);
+        transform: translateY(-4px);
+        box-shadow: 0 24px 38px -32px rgba(37, 99, 235, 0.35);
     }
     
     .quick-preset.selected {
-        background-color: #bbdefb;
-        border-color: var(--secondary-color);
+        background: rgba(37, 99, 235, 0.15);
+        border-color: rgba(37, 99, 235, 0.45);
+        box-shadow: 0 28px 45px -30px rgba(37, 99, 235, 0.4);
+    }
+
+    .scraping-card .card-header,
+    .scraping-history-card .card-header {
+        background: transparent;
+        border-bottom: none;
+        padding: 1.75rem 1.75rem 0 1.75rem;
+    }
+
+    .scraping-card .card-body,
+    .scraping-history-card .card-body {
+        padding: 1.75rem;
+    }
+
+    .scraping-card .section-heading--compact,
+    .scraping-history-card .section-heading--compact {
+        font-size: 18px;
+        line-height: 26px;
+        letter-spacing: -0.3px;
+        color: #020817;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .scraping-card .section-heading--compact i,
+    .scraping-history-card .section-heading--compact i {
+        font-size: 18px;
+        color: #2563EB;
+    }
+
+    .scraping-card .card-body h6,
+    .scraping-history-card .card-body h6 {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: #111827;
+        margin-bottom: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
     }
 </style>
 {% endblock %}
@@ -115,28 +315,25 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="display-5">
-            <i class="fas fa-download text-primary me-3"></i>
-            Ad Scraping Configuration
-        </h1>
-        <p class="lead text-muted">
-            Configure and execute ad scraping jobs for your competitors
+        <h1 class="page-heading page-heading--left">Ad Scraping Configuration</h1>
+        <p class="page-subheading-secondary page-subheading-secondary--left" style="margin-bottom: 1.5rem;">
+            Monitor and analyze Meta ads from your competitors in real-time
         </p>
     </div>
 </div>
 
 <!-- Quick Presets -->
 <div class="parameter-section">
-    <h5><i class="fas fa-magic me-2"></i>Quick Presets</h5>
-    <p class="text-muted">Select a preset configuration to get started quickly</p>
+    <h5 class="section-heading"><i class="fas fa-magic me-2"></i>Quick Presets</h5>
+    <p class="body-text text-muted">Select a preset configuration to get started quickly</p>
     
     <div class="row">
         <div class="col-md-4 mb-3">
             <div class="card quick-preset" onclick="applyPreset('recent')">
                 <div class="card-body text-center">
                     <i class="fas fa-clock fa-2x text-primary mb-2"></i>
-                    <h6>Recent Ads</h6>
-                    <small class="text-muted">Last 7 days, 50 ads per competitor</small>
+                    <h6 class="card-heading-sm justify-content-center">Recent Ads</h6>
+                    <p class="preset-description">Last 7 days, 50 ads per competitor</p>
                 </div>
             </div>
         </div>
@@ -144,8 +341,8 @@
             <div class="card quick-preset" onclick="applyPreset('comprehensive')">
                 <div class="card-body text-center">
                     <i class="fas fa-database fa-2x text-success mb-2"></i>
-                    <h6>Comprehensive</h6>
-                    <small class="text-muted">All active ads, 200 ads per competitor</small>
+                    <p class="preset-description mb-1">All active ads, 200 ads per competitor</p>
+                    <span class="preset-title-sm d-block">Comprehensive</span>
                 </div>
             </div>
         </div>
@@ -153,8 +350,8 @@
             <div class="card quick-preset" onclick="applyPreset('monthly')">
                 <div class="card-body text-center">
                     <i class="fas fa-calendar fa-2x text-warning mb-2"></i>
-                    <h6>Monthly Analysis</h6>
-                    <small class="text-muted">Last 30 days, 100 ads per competitor</small>
+                    <h6 class="card-heading-sm justify-content-center">Monthly Analysis</h6>
+                    <p class="preset-description">Last 30 days, 100 ads per competitor</p>
                 </div>
             </div>
         </div>
@@ -166,8 +363,8 @@
     <div class="col-md-8">
         <!-- Competitor Selection -->
         <div class="parameter-section">
-            <h5><i class="fas fa-users me-2"></i>Select Competitors</h5>
-            <p class="text-muted">Choose which competitors to include in the scraping job</p>
+            <h5 class="section-heading"><i class="fas fa-users me-2"></i>Select Competitors</h5>
+            <p class="body-text text-muted">Choose which competitors to include in the scraping job</p>
             
             <div class="mb-3">
                 <button class="btn btn-outline-primary btn-sm me-2" onclick="selectAllCompetitors()">
@@ -188,8 +385,8 @@
         
         <!-- Scraping Parameters -->
         <div class="parameter-section">
-            <h5><i class="fas fa-cogs me-2"></i>Scraping Parameters</h5>
-            <p class="text-muted">Configure the scraping behavior and filters</p>
+            <h5 class="section-heading"><i class="fas fa-cogs me-2"></i>Scraping Parameters</h5>
+            <p class="body-text text-muted">Configure the scraping behavior and filters</p>
             
             <div class="row">
                 <div class="col-md-6 mb-3">
@@ -244,7 +441,7 @@
         
         <!-- Advanced Options -->
         <div class="parameter-section">
-            <h5>
+            <h5 class="section-heading">
                 <i class="fas fa-sliders-h me-2"></i>Advanced Options
                 <button class="btn btn-sm btn-outline-secondary ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#advancedOptions">
                     <i class="fas fa-chevron-down"></i>
@@ -279,11 +476,11 @@
     <div class="col-md-4">
         <div class="card scraping-card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-play me-2"></i>Scraping Control</h5>
+                <h5 class="mb-0 section-heading section-heading--compact"><i class="fas fa-play"></i>Scraping Control</h5>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <h6>Status</h6>
+                    <h6 class="card-heading-sm">Status</h6>
                     <div id="scrapingStatus">
                         <span class="status-indicator"></span>
                         <span id="statusText">Ready</span>
@@ -291,12 +488,12 @@
                 </div>
                 
                 <div class="mb-3">
-                    <h6>Selected Competitors</h6>
+                    <h6 class="card-heading-sm">Selected Competitors</h6>
                     <span class="badge bg-primary" id="selectedCount">0</span>
                 </div>
                 
                 <div class="mb-3">
-                    <h6>Estimated Duration</h6>
+                    <h6 class="card-heading-sm">Estimated Duration</h6>
                     <span id="estimatedDuration">-</span>
                 </div>
                 
@@ -317,13 +514,13 @@
         </div>
         
         <!-- Recent Jobs -->
-        <div class="card mt-4">
+        <div class="card scraping-history-card mt-4">
             <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-history me-2"></i>Recent Jobs</h6>
+                <h6 class="mb-0 section-heading section-heading--compact"><i class="fas fa-history"></i>Recent Jobs</h6>
             </div>
             <div class="card-body">
                 <div id="recentJobs">
-                    <p class="text-muted text-center">No recent jobs</p>
+            <p class="body-text text-muted text-center">No recent jobs</p>
                 </div>
             </div>
         </div>
@@ -332,7 +529,7 @@
 
 <!-- Progress Section -->
 <div class="progress-section" id="progressSection">
-    <h5><i class="fas fa-tasks me-2"></i>Scraping Progress</h5>
+    <h5 class="section-heading"><i class="fas fa-tasks me-2"></i>Scraping Progress</h5>
     
     <div class="mb-3">
         <div class="d-flex justify-content-between mb-1">
@@ -431,7 +628,7 @@ function displayCompetitorSelection() {
     container.innerHTML = '';
     
     if (competitors.length === 0) {
-        container.innerHTML = '<p class="text-muted">No competitors configured. <a href="/competitors">Add competitors</a> first.</p>';
+        container.innerHTML = '<p class="body-text text-muted">No competitors configured. <a href="/competitors">Add competitors</a> first.</p>';
         return;
     }
     
@@ -443,18 +640,18 @@ function displayCompetitorSelection() {
         const statusIcon = competitor.active ? 'fa-check-circle' : 'fa-pause-circle';
         
         div.innerHTML = `
-            <div class="form-check">
+            <div class="form-check competitor-entry">
                 <input class="form-check-input" type="checkbox" id="comp_${competitor.page_id}" 
                        value="${competitor.page_id}" ${competitor.active ? 'checked' : ''} 
                        onchange="updateSelectedCount()">
-                <label class="form-check-label d-flex justify-content-between align-items-center" 
+                <label class="form-check-label d-flex justify-content-between align-items-start gap-3" 
                        for="comp_${competitor.page_id}">
-                    <div>
-                        <strong>${competitor.name}</strong>
-                        <br>
-                        <small class="text-muted">${competitor.category || 'Uncategorized'}</small>
+                    <div class="competitor-entry__info">
+                        <span class="competitor-entry__category">${competitor.category || 'Uncategorized'}</span>
+                        <span class="competitor-entry__name">${competitor.name}</span>
+                        ${competitor.tagline ? `<p class="competitor-entry__tagline">${competitor.tagline}</p>` : ''}
                     </div>
-                    <div class="${statusClass}">
+                    <div class="competitor-entry__status ${statusClass}">
                         <i class="fas ${statusIcon}"></i>
                         <small>${competitor.active ? 'Active' : 'Inactive'}</small>
                     </div>

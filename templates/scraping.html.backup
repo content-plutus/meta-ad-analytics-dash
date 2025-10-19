@@ -1,0 +1,947 @@
+{% extends "base.html" %}
+
+{% block title %}Scraping - Meta Ad Intelligence{% endblock %}
+
+{% block extra_css %}
+<style>
+    .scraping-card,
+    .scraping-history-card {
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 18px;
+        border: 1px solid rgba(226, 232, 240, 0.75);
+        box-shadow: 0 18px 32px rgba(15, 23, 42, 0.08);
+        backdrop-filter: blur(8px);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .scraping-card:hover,
+    .scraping-history-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 26px 44px rgba(37, 99, 235, 0.18);
+    }
+    
+    .competitor-selection {
+        max-height: 320px;
+        overflow-y: auto;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 16px;
+        padding: 1.1rem;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    
+    .competitor-checkbox {
+        margin-bottom: 0.65rem;
+    }
+
+    .competitor-entry {
+        padding: 1rem;
+        border-radius: 14px;
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .competitor-entry:hover {
+        background: rgba(37, 99, 235, 0.05);
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.15);
+    }
+
+    .competitor-entry__info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        color: #020817;
+    }
+
+    .competitor-entry__category {
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: #374151;
+    }
+
+    .competitor-entry__name {
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .competitor-entry__tagline {
+        font-size: 14px;
+        line-height: 22px;
+        color: #4B5563;
+        margin: 2px 0 0 0;
+    }
+
+    .competitor-entry__status {
+        min-width: 100px;
+        text-align: right;
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+    
+    .section-heading {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 32px;
+        letter-spacing: -0.6px;
+        color: #020817;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .section-heading.section-heading--compact {
+        font-size: 20px;
+        line-height: 28px;
+        letter-spacing: -0.4px;
+        margin-bottom: 0;
+    }
+
+    .card-heading-sm {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: #111827;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .card-heading-sm.justify-content-center {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .card-heading-sm i {
+        font-size: 16px;
+        color: #2563EB;
+    }
+
+    .preset-title-sm {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+        color: #111827;
+        letter-spacing: -0.02em;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 4px auto 0 auto;
+    }
+
+    .preset-description {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 14px;
+        line-height: 22px;
+        color: #374151;
+        margin: 4px 0 0 0;
+    }
+
+    .parameter-section {
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 18px;
+        padding: 1.85rem;
+        margin-bottom: 1.35rem;
+        border: 1px solid rgba(226, 232, 240, 0.75);
+        box-shadow: 0 18px 32px rgba(15, 23, 42, 0.08);
+        backdrop-filter: blur(8px);
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .parameter-section p,
+    .parameter-section label,
+    .parameter-section small,
+    .parameter-section .form-text {
+        font-family: 'Nunito Sans', 'Instrument Serif', serif;
+        font-size: 18px;
+        line-height: 28px;
+        color: #4B5563;
+    }
+    
+    .progress-section {
+        display: none;
+        background: rgba(248, 250, 252, 0.9);
+        border-radius: 18px;
+        padding: 1.7rem;
+        margin-top: 1.4rem;
+        border: 1px solid rgba(226, 232, 240, 0.75);
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .progress-section.active {
+        display: block;
+    }
+    
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+    
+    .status-running {
+        background-color: #F59E0B;
+        animation: pulse 1.5s infinite;
+    }
+    
+    .status-completed {
+        background-color: #16A34A;
+    }
+    
+    .status-error {
+        background-color: #DC2626;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.6; transform: scale(0.95); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .results-section {
+        background: rgba(22, 163, 74, 0.1);
+        border: 1px solid rgba(22, 163, 74, 0.25);
+        border-radius: 16px;
+        padding: 1.6rem;
+        margin-top: 1.25rem;
+        color: #1d9854;
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .error-section {
+        background: rgba(220, 38, 38, 0.08);
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        border-radius: 16px;
+        padding: 1.6rem;
+        margin-top: 1.25rem;
+        color: #b4232c;
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .log-output {
+        background: #101323;
+        color: #86ffb2;
+        font-family: 'Nunito Sans', 'Courier New', monospace;
+        font-size: 16px;
+        line-height: 26px;
+        padding: 1.1rem;
+        border-radius: 16px;
+        max-height: 320px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        border: 1px solid rgba(134, 255, 178, 0.2);
+        box-shadow: inset 0 0 35px rgba(134, 255, 178, 0.08);
+    }
+    
+    .quick-preset {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 16px;
+        background: rgba(246, 248, 255, 0.85);
+        font-family: 'Nunito Sans', sans-serif;
+    }
+    
+    .quick-preset:hover {
+        background: rgba(37, 99, 235, 0.08);
+        border-color: rgba(37, 99, 235, 0.35);
+        transform: translateY(-4px);
+        box-shadow: 0 24px 38px -32px rgba(37, 99, 235, 0.35);
+    }
+    
+    .quick-preset.selected {
+        background: rgba(37, 99, 235, 0.15);
+        border-color: rgba(37, 99, 235, 0.45);
+        box-shadow: 0 28px 45px -30px rgba(37, 99, 235, 0.4);
+    }
+
+    .scraping-card .card-header,
+    .scraping-history-card .card-header {
+        background: transparent;
+        border-bottom: none;
+        padding: 1.75rem 1.75rem 0 1.75rem;
+    }
+
+    .scraping-card .card-body,
+    .scraping-history-card .card-body {
+        padding: 1.75rem;
+    }
+
+    .scraping-card .section-heading--compact,
+    .scraping-history-card .section-heading--compact {
+        font-size: 18px;
+        line-height: 26px;
+        letter-spacing: -0.3px;
+        color: #020817;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .scraping-card .section-heading--compact i,
+    .scraping-history-card .section-heading--compact i {
+        font-size: 18px;
+        color: #2563EB;
+    }
+
+    .scraping-card .card-body h6,
+    .scraping-history-card .card-body h6 {
+        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
+        font-size: 14px;
+        line-height: 20px;
+        font-weight: 500;
+        color: #111827;
+        margin-bottom: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="page-heading page-heading--left">Ad Scraping Configuration</h1>
+        <p class="page-subheading-secondary page-subheading-secondary--left" style="margin-bottom: 1.5rem;">
+            Monitor and analyze Meta ads from your competitors in real-time
+        </p>
+    </div>
+</div>
+
+<!-- Quick Presets -->
+<div class="parameter-section">
+    <h5 class="section-heading"><i class="fas fa-magic me-2"></i>Quick Presets</h5>
+    <p class="body-text text-muted">Select a preset configuration to get started quickly</p>
+    
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card quick-preset" onclick="applyPreset('recent')">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                    <h6 class="card-heading-sm justify-content-center">Recent Ads</h6>
+                    <p class="preset-description">Last 7 days, 50 ads per competitor</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card quick-preset" onclick="applyPreset('comprehensive')">
+                <div class="card-body text-center">
+                    <i class="fas fa-database fa-2x text-success mb-2"></i>
+                    <p class="preset-description mb-1">All active ads, 200 ads per competitor</p>
+                    <span class="preset-title-sm d-block">Comprehensive</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card quick-preset" onclick="applyPreset('monthly')">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-2x text-warning mb-2"></i>
+                    <h6 class="card-heading-sm justify-content-center">Monthly Analysis</h6>
+                    <p class="preset-description">Last 30 days, 100 ads per competitor</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Configuration Panel -->
+    <div class="col-md-8">
+        <!-- Competitor Selection -->
+        <div class="parameter-section">
+            <h5 class="section-heading"><i class="fas fa-users me-2"></i>Select Competitors</h5>
+            <p class="body-text text-muted">Choose which competitors to include in the scraping job</p>
+            
+            <div class="mb-3">
+                <button class="btn btn-outline-primary btn-sm me-2" onclick="selectAllCompetitors()">
+                    <i class="fas fa-check-square me-1"></i>Select All
+                </button>
+                <button class="btn btn-outline-secondary btn-sm me-2" onclick="deselectAllCompetitors()">
+                    <i class="fas fa-square me-1"></i>Deselect All
+                </button>
+                <button class="btn btn-outline-info btn-sm" onclick="selectActiveCompetitors()">
+                    <i class="fas fa-filter me-1"></i>Active Only
+                </button>
+            </div>
+            
+            <div class="competitor-selection" id="competitorSelection">
+                <!-- Competitors will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Scraping Parameters -->
+        <div class="parameter-section">
+            <h5 class="section-heading"><i class="fas fa-cogs me-2"></i>Scraping Parameters</h5>
+            <p class="body-text text-muted">Configure the scraping behavior and filters</p>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="adCount" class="form-label">Ads per Competitor</label>
+                    <input type="number" class="form-control" id="adCount" value="100" min="1" max="1000">
+                    <div class="form-text">Maximum number of ads to scrape per competitor</div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="period" class="form-label">Time Period</label>
+                    <select class="form-select" id="period">
+                        <option value="">All time</option>
+                        <option value="last24h">Last 24 hours</option>
+                        <option value="last7d">Last 7 days</option>
+                        <option value="last30d">Last 30 days</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="activeStatus" class="form-label">Ad Status</label>
+                    <select class="form-select" id="activeStatus">
+                        <option value="all">All ads</option>
+                        <option value="active">Active only</option>
+                        <option value="inactive">Inactive only</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="countryCode" class="form-label">Country</label>
+                    <select class="form-select" id="countryCode">
+                        <option value="ALL">All countries</option>
+                        <option value="US">United States</option>
+                        <option value="IN">India</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="CA">Canada</option>
+                        <option value="AU">Australia</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="scrapeDetails" checked>
+                    <label class="form-check-label" for="scrapeDetails">
+                        Scrape detailed ad information (slower but more comprehensive)
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Advanced Options -->
+        <div class="parameter-section">
+            <h5 class="section-heading">
+                <i class="fas fa-sliders-h me-2"></i>Advanced Options
+                <button class="btn btn-sm btn-outline-secondary ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#advancedOptions">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </h5>
+            
+            <div class="collapse" id="advancedOptions">
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="customDelay" class="form-label">Request Delay (seconds)</label>
+                        <input type="number" class="form-control" id="customDelay" value="1" min="0" max="10" step="0.1">
+                        <div class="form-text">Delay between requests to avoid rate limiting</div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="retryAttempts" class="form-label">Retry Attempts</label>
+                        <input type="number" class="form-control" id="retryAttempts" value="3" min="1" max="10">
+                        <div class="form-text">Number of retry attempts for failed requests</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="customParams" class="form-label">Custom Parameters (JSON)</label>
+                    <textarea class="form-control" id="customParams" rows="3" placeholder='{"custom_param": "value"}'></textarea>
+                    <div class="form-text">Additional parameters to pass to the scraper (advanced users only)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Control Panel -->
+    <div class="col-md-4">
+        <div class="card scraping-card">
+            <div class="card-header">
+                <h5 class="mb-0 section-heading section-heading--compact"><i class="fas fa-play"></i>Scraping Control</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="card-heading-sm">Status</h6>
+                    <div id="scrapingStatus">
+                        <span class="status-indicator"></span>
+                        <span id="statusText">Ready</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="card-heading-sm">Selected Competitors</h6>
+                    <span class="badge bg-primary" id="selectedCount">0</span>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="card-heading-sm">Estimated Duration</h6>
+                    <span id="estimatedDuration">-</span>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success btn-lg" id="startScrapingBtn" onclick="startScraping()">
+                        <i class="fas fa-play me-2"></i>Start Scraping
+                    </button>
+                    
+                    <button class="btn btn-danger" id="stopScrapingBtn" onclick="stopScraping()" style="display: none;">
+                        <i class="fas fa-stop me-2"></i>Stop Scraping
+                    </button>
+                    
+                    <button class="btn btn-outline-primary" onclick="validateConfiguration()">
+                        <i class="fas fa-check me-2"></i>Validate Config
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Jobs -->
+        <div class="card scraping-history-card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0 section-heading section-heading--compact"><i class="fas fa-history"></i>Recent Jobs</h6>
+            </div>
+            <div class="card-body">
+                <div id="recentJobs">
+            <p class="body-text text-muted text-center">No recent jobs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Section -->
+<div class="progress-section" id="progressSection">
+    <h5 class="section-heading"><i class="fas fa-tasks me-2"></i>Scraping Progress</h5>
+    
+    <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1">
+            <span id="progressText">Initializing...</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <h6>Current Status</h6>
+            <div id="currentStatus">Waiting to start...</div>
+        </div>
+        <div class="col-md-6">
+            <h6>Elapsed Time</h6>
+            <div id="elapsedTime">00:00:00</div>
+        </div>
+    </div>
+    
+    <!-- Results Section -->
+    <div id="resultsSection" style="display: none;">
+        <h6 class="mt-4">Results</h6>
+        <div class="results-section">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <h4 id="totalAdsScraped" class="text-success">0</h4>
+                    <small>Ads Scraped</small>
+                </div>
+                <div class="col-md-4">
+                    <h4 id="competitorsProcessed" class="text-primary">0</h4>
+                    <small>Competitors</small>
+                </div>
+                <div class="col-md-4">
+                    <h4 id="completionTime" class="text-info">-</h4>
+                    <small>Completion Time</small>
+                </div>
+            </div>
+            
+            <div class="mt-3 text-center">
+                <button class="btn btn-primary me-2" onclick="viewDashboard()">
+                    <i class="fas fa-chart-line me-1"></i>View Dashboard
+                </button>
+                <button class="btn btn-outline-success" onclick="downloadResults()">
+                    <i class="fas fa-download me-1"></i>Download Data
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Error Section -->
+    <div id="errorSection" style="display: none;">
+        <h6 class="mt-4 text-danger">Error Details</h6>
+        <div class="error-section">
+            <div id="errorMessage"></div>
+            <div class="mt-3">
+                <button class="btn btn-outline-danger" onclick="retryLastJob()">
+                    <i class="fas fa-redo me-1"></i>Retry
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let competitors = [];
+let scrapingInterval = null;
+let startTime = null;
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    loadCompetitors();
+    checkScrapingStatus();
+});
+
+// Load competitors
+async function loadCompetitors() {
+    try {
+        const data = await apiCall('/api/competitors');
+        competitors = data;
+        displayCompetitorSelection();
+        updateSelectedCount();
+    } catch (error) {
+        console.error('Error loading competitors:', error);
+        showToast('Error loading competitors: ' + error.message, 'danger');
+    }
+}
+
+// Display competitor selection
+function displayCompetitorSelection() {
+    const container = document.getElementById('competitorSelection');
+    container.innerHTML = '';
+    
+    if (competitors.length === 0) {
+        container.innerHTML = '<p class="body-text text-muted">No competitors configured. <a href="/competitors">Add competitors</a> first.</p>';
+        return;
+    }
+    
+    competitors.forEach(competitor => {
+        const div = document.createElement('div');
+        div.className = 'competitor-checkbox';
+        
+        const statusClass = competitor.active ? 'text-success' : 'text-muted';
+        const statusIcon = competitor.active ? 'fa-check-circle' : 'fa-pause-circle';
+        
+        div.innerHTML = `
+            <div class="form-check competitor-entry">
+                <input class="form-check-input" type="checkbox" id="comp_${competitor.page_id}" 
+                       value="${competitor.page_id}" ${competitor.active ? 'checked' : ''} 
+                       onchange="updateSelectedCount()">
+                <label class="form-check-label d-flex justify-content-between align-items-start gap-3" 
+                       for="comp_${competitor.page_id}">
+                    <div class="competitor-entry__info">
+                        <span class="competitor-entry__category">${competitor.category || 'Uncategorized'}</span>
+                        <span class="competitor-entry__name">${competitor.name}</span>
+                        ${competitor.tagline ? `<p class="competitor-entry__tagline">${competitor.tagline}</p>` : ''}
+                    </div>
+                    <div class="competitor-entry__status ${statusClass}">
+                        <i class="fas ${statusIcon}"></i>
+                        <small>${competitor.active ? 'Active' : 'Inactive'}</small>
+                    </div>
+                </label>
+            </div>
+        `;
+        
+        container.appendChild(div);
+    });
+}
+
+// Update selected count
+function updateSelectedCount() {
+    const checkboxes = document.querySelectorAll('#competitorSelection input[type="checkbox"]:checked');
+    const count = checkboxes.length;
+    document.getElementById('selectedCount').textContent = count;
+    
+    // Update estimated duration
+    const adCount = parseInt(document.getElementById('adCount').value) || 100;
+    const estimatedMinutes = Math.ceil((count * adCount) / 50); // Rough estimate
+    document.getElementById('estimatedDuration').textContent = `~${estimatedMinutes} minutes`;
+}
+
+// Competitor selection functions
+function selectAllCompetitors() {
+    document.querySelectorAll('#competitorSelection input[type="checkbox"]').forEach(cb => {
+        cb.checked = true;
+    });
+    updateSelectedCount();
+}
+
+function deselectAllCompetitors() {
+    document.querySelectorAll('#competitorSelection input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+    });
+    updateSelectedCount();
+}
+
+function selectActiveCompetitors() {
+    document.querySelectorAll('#competitorSelection input[type="checkbox"]').forEach(cb => {
+        const competitor = competitors.find(c => c.page_id === cb.value);
+        cb.checked = competitor && competitor.active;
+    });
+    updateSelectedCount();
+}
+
+// Apply preset configurations
+function applyPreset(preset) {
+    // Remove previous selection
+    document.querySelectorAll('.quick-preset').forEach(el => el.classList.remove('selected'));
+    
+    // Add selection to clicked preset
+    event.target.closest('.quick-preset').classList.add('selected');
+    
+    switch (preset) {
+        case 'recent':
+            document.getElementById('adCount').value = 50;
+            document.getElementById('period').value = 'last7d';
+            document.getElementById('activeStatus').value = 'active';
+            selectActiveCompetitors();
+            break;
+            
+        case 'comprehensive':
+            document.getElementById('adCount').value = 200;
+            document.getElementById('period').value = '';
+            document.getElementById('activeStatus').value = 'all';
+            selectAllCompetitors();
+            break;
+            
+        case 'monthly':
+            document.getElementById('adCount').value = 100;
+            document.getElementById('period').value = 'last30d';
+            document.getElementById('activeStatus').value = 'all';
+            selectActiveCompetitors();
+            break;
+    }
+    
+    updateSelectedCount();
+}
+
+// Validate configuration
+function validateConfiguration() {
+    const selectedCompetitors = getSelectedCompetitors();
+    
+    if (selectedCompetitors.length === 0) {
+        showToast('Please select at least one competitor', 'warning');
+        return false;
+    }
+    
+    const adCount = parseInt(document.getElementById('adCount').value);
+    if (!adCount || adCount < 1 || adCount > 1000) {
+        showToast('Ad count must be between 1 and 1000', 'warning');
+        return false;
+    }
+    
+    // Validate custom parameters if provided
+    const customParams = document.getElementById('customParams').value.trim();
+    if (customParams) {
+        try {
+            JSON.parse(customParams);
+        } catch (e) {
+            showToast('Invalid JSON in custom parameters', 'warning');
+            return false;
+        }
+    }
+    
+    showToast('Configuration is valid!', 'success');
+    return true;
+}
+
+// Get selected competitors
+function getSelectedCompetitors() {
+    const checkboxes = document.querySelectorAll('#competitorSelection input[type="checkbox"]:checked');
+    return Array.from(checkboxes).map(cb => cb.value);
+}
+
+// Start scraping
+async function startScraping() {
+    if (!validateConfiguration()) return;
+    
+    const selectedCompetitors = getSelectedCompetitors();
+    const customParams = document.getElementById('customParams').value.trim();
+    
+    const scrapingConfig = {
+        competitors: selectedCompetitors,
+        parameters: {
+            count: parseInt(document.getElementById('adCount').value),
+            period: document.getElementById('period').value,
+            'scrapePageAds.activeStatus': document.getElementById('activeStatus').value,
+            'scrapePageAds.countryCode': document.getElementById('countryCode').value,
+            scrapeAdDetails: document.getElementById('scrapeDetails').checked
+        }
+    };
+    
+    // Add custom parameters
+    if (customParams) {
+        try {
+            const custom = JSON.parse(customParams);
+            Object.assign(scrapingConfig.parameters, custom);
+        } catch (e) {
+            showToast('Invalid custom parameters', 'danger');
+            return;
+        }
+    }
+    
+    try {
+        showLoading('Starting scraping job...');
+        
+        await apiCall('/api/scrape', {
+            method: 'POST',
+            body: JSON.stringify(scrapingConfig)
+        });
+        
+        // Update UI
+        document.getElementById('startScrapingBtn').style.display = 'none';
+        document.getElementById('stopScrapingBtn').style.display = 'block';
+        document.getElementById('progressSection').classList.add('active');
+        
+        // Start monitoring progress
+        startTime = new Date();
+        scrapingInterval = setInterval(checkScrapingStatus, 2000);
+        
+        hideLoading();
+        showToast('Scraping job started successfully!', 'success');
+        
+    } catch (error) {
+        console.error('Error starting scraping:', error);
+        showToast('Error starting scraping: ' + error.message, 'danger');
+        hideLoading();
+    }
+}
+
+// Check scraping status
+async function checkScrapingStatus() {
+    try {
+        const status = await apiCall('/api/scrape/status');
+        updateScrapingUI(status);
+        
+        if (!status.is_running && scrapingInterval) {
+            clearInterval(scrapingInterval);
+            scrapingInterval = null;
+        }
+        
+    } catch (error) {
+        console.error('Error checking scraping status:', error);
+    }
+}
+
+// Update scraping UI
+function updateScrapingUI(status) {
+    const statusIndicator = document.querySelector('#scrapingStatus .status-indicator');
+    const statusText = document.getElementById('statusText');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressText = document.getElementById('progressText');
+    const currentStatus = document.getElementById('currentStatus');
+    
+    if (status.is_running) {
+        statusIndicator.className = 'status-indicator status-running';
+        statusText.textContent = 'Running';
+        
+        progressBar.style.width = status.progress + '%';
+        progressPercent.textContent = status.progress + '%';
+        progressText.textContent = status.message || 'Processing...';
+        currentStatus.textContent = status.message || 'Scraping in progress...';
+        
+        // Update elapsed time
+        if (startTime) {
+            const elapsed = new Date() - startTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            document.getElementById('elapsedTime').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+    } else {
+        statusIndicator.className = 'status-indicator';
+        
+        if (status.results) {
+            // Completed successfully
+            statusIndicator.classList.add('status-completed');
+            statusText.textContent = 'Completed';
+            
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+            progressText.textContent = 'Scraping completed successfully!';
+            currentStatus.textContent = 'Job completed';
+            
+            // Show results
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('totalAdsScraped').textContent = status.results.total_ads || 0;
+            document.getElementById('competitorsProcessed').textContent = status.results.competitors_analyzed || 0;
+            document.getElementById('completionTime').textContent = status.results.completion_time ? 
+                new Date(status.results.completion_time).toLocaleTimeString() : '-';
+            
+        } else if (status.message && status.message.includes('failed')) {
+            // Error occurred
+            statusIndicator.classList.add('status-error');
+            statusText.textContent = 'Error';
+            currentStatus.textContent = status.message;
+            
+            // Show error section
+            document.getElementById('errorSection').style.display = 'block';
+            document.getElementById('errorMessage').textContent = status.message;
+            
+        } else {
+            // Ready state
+            statusText.textContent = 'Ready';
+            currentStatus.textContent = 'Ready to start scraping';
+        }
+        
+        // Reset buttons
+        document.getElementById('startScrapingBtn').style.display = 'block';
+        document.getElementById('stopScrapingBtn').style.display = 'none';
+    }
+}
+
+// Stop scraping
+async function stopScraping() {
+    try {
+        // Note: This would require implementing a stop endpoint in the backend
+        showToast('Stop functionality not yet implemented', 'info');
+    } catch (error) {
+        console.error('Error stopping scraping:', error);
+        showToast('Error stopping scraping: ' + error.message, 'danger');
+    }
+}
+
+// View dashboard
+function viewDashboard() {
+    window.location.href = '/';
+}
+
+// Download results
+function downloadResults() {
+    // This would trigger a download of the scraped data
+    showToast('Download functionality not yet implemented', 'info');
+}
+
+// Retry last job
+function retryLastJob() {
+    document.getElementById('errorSection').style.display = 'none';
+    startScraping();
+}
+
+// Add event listeners
+document.getElementById('adCount').addEventListener('input', updateSelectedCount);
+</script>
+{% endblock %}

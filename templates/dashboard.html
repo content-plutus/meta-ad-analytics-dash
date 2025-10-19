@@ -5,12 +5,87 @@
 {% block extra_css %}
 <style>
     .metric-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 15px;
-        padding: 1.5rem;
-        text-align: center;
+        position: relative;
         height: 100%;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-primary);
+        background: var(--bg-primary);
+        box-shadow: var(--shadow-sm);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .metric-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+    }
+    
+    .metric-number {
+        font-size: 2.6rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+        margin-bottom: 0.3rem;
+    }
+    
+    .metric-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+    }
+    
+    /* Optional: Subtle colored left border for visual interest */
+    .metric-card--emerald {
+        border-left: 3px solid var(--success);
+    }
+    
+    .metric-card--rose {
+        border-left: 3px solid var(--error);
+    }
+    
+    .metric-card--sky {
+        border-left: 3px solid var(--info);
+    }
+    
+    .metric-card--amber {
+        border-left: 3px solid var(--warning);
+    }
+    
+    .section-heading {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 32px;
+        letter-spacing: -0.6px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-heading .section-heading__sub {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 400;
+        color: var(--text-tertiary);
     }
     
     .last-updated {
@@ -20,39 +95,113 @@
         margin-top: 1rem;
     }
     
-    .metric-number {
-        font-size: 2.5rem;
-        font-weight: bold;
-        margin-bottom: 0.5rem;
-        display: block;
-    }
-    
-    .metric-label {
-        font-size: 0.9rem;
-        opacity: 0.9;
-    }
-    
     .chart-container {
         position: relative;
-        height: 300px;
-        margin: 1rem 0;
+        height: 260px;
+    }
+    
+    .chart-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-lg);
+        background: var(--bg-primary);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .chart-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .chart-card .card-header {
+        border: none;
+        background: transparent;
+        padding: 24px 24px 0 24px;
+    }
+    
+    .chart-card .card-body {
+        padding: 0 24px 24px 24px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .chart-card-title {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .glass-card {
+        position: relative;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-primary);
+        padding: 32px;
+        background: var(--bg-primary);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+    }
+    
+    .glass-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .glass-card__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 24px;
+    }
+    
+    .glass-card__title {
+        color: inherit;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .glass-card__title.section-heading {
+        color: var(--text-primary);
+    }
+    
+    .glass-card__subtitle {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 16px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+    }
+    
+    .glass-card__body {
+        /* Clean card body */
     }
     
     .ad-card {
-        border-left: 4px solid var(--secondary-color);
-        transition: all 0.3s ease;
+        border-left: 3px solid var(--brand-primary);
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
     }
     
     .ad-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        box-shadow: var(--shadow-md);
     }
     
     .ad-image {
         width: 100%;
         height: 200px;
         object-fit: cover;
-        border-radius: 10px;
+        border-radius: var(--radius-md);
     }
     
     .platform-badge {
@@ -83,6 +232,10 @@
         margin-bottom: 2rem;
         box-shadow: 0 5px 15px rgba(0,0,0,0.08);
     }
+
+    .filter-section .section-heading {
+        margin-bottom: 1.25rem;
+    }
     
     .video-preview {
         position: relative;
@@ -97,12 +250,19 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
+        background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.5));
+        transition: background var(--duration-base) var(--ease-out);
     }
     
     .video-preview:hover .video-play-overlay {
-        background: rgba(0,0,0,0.5);
+        background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.7));
+    }
+    
+    .video-play-icon {
+        color: white;
+        opacity: 0.9;
+        font-size: 48px;
+        filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
     }
     
     .video-duration-badge {
@@ -112,7 +272,7 @@
         background: rgba(0,0,0,0.8);
         color: white;
         padding: 4px 8px;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         font-size: 0.75rem;
         font-weight: 600;
     }
@@ -124,13 +284,13 @@
         background: rgba(0,0,0,0.8);
         color: white;
         padding: 4px 8px;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         font-size: 0.75rem;
         font-weight: 600;
     }
     
     .carousel-gallery-img {
-        transition: all 0.3s ease;
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
     }
     
     .carousel-gallery-img:hover {
@@ -166,11 +326,8 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="display-4 text-center mb-4">
-            <i class="fas fa-chart-line text-primary me-3"></i>
-            Competitive Intelligence Dashboard
-        </h1>
-        <p class="lead text-center text-muted">
+        <h1 class="page-heading">Competitive Intelligence Dashboard</h1>
+        <p class="page-subheading-secondary">
             Monitor and analyze Meta ads from your competitors in real-time
         </p>
     </div>
@@ -179,25 +336,29 @@
 <!-- Metrics Overview -->
 <div class="row mb-4" id="metricsRow">
     <div class="col-md-3 mb-3">
-        <div class="metric-card">
+        <div class="metric-card metric-card--emerald">
+            <div class="metric-title">Total Ads</div>
             <span class="metric-number" id="totalAds">-</span>
             <div class="metric-label">Total Ads</div>
         </div>
     </div>
     <div class="col-md-3 mb-3">
-        <div class="metric-card">
+        <div class="metric-card metric-card--rose">
+            <div class="metric-title">Active Ads</div>
             <span class="metric-number" id="activeAds">-</span>
             <div class="metric-label">Active Ads</div>
         </div>
     </div>
     <div class="col-md-3 mb-3">
-        <div class="metric-card">
+        <div class="metric-card metric-card--sky">
+            <div class="metric-title">Competitors</div>
             <span class="metric-number" id="totalCompetitors">-</span>
             <div class="metric-label">Competitors</div>
         </div>
     </div>
     <div class="col-md-3 mb-3">
-        <div class="metric-card">
+        <div class="metric-card metric-card--amber">
+            <div class="metric-title">Unique CTAs</div>
             <span class="metric-number" id="uniqueCTAs">-</span>
             <div class="metric-label">Unique CTAs</div>
         </div>
@@ -206,7 +367,7 @@
 
 <!-- Filters -->
 <div class="filter-section">
-    <h5><i class="fas fa-filter me-2"></i>Filters</h5>
+    <h5 class="section-heading"><i class="fas fa-filter me-2"></i>Filters</h5>
     <div class="row">
         <div class="col-md-4 mb-3">
             <label for="searchInput" class="form-label">Search Ads</label>
@@ -251,9 +412,9 @@
 <!-- Charts -->
 <div class="row mb-4">
     <div class="col-md-4 mb-3">
-        <div class="card">
+        <div class="chart-card">
             <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-share-alt me-2"></i>Platform Distribution</h6>
+                <h6 class="chart-card-title">Platform Distribution</h6>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -263,9 +424,9 @@
         </div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card">
+        <div class="chart-card">
             <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-mouse-pointer me-2"></i>CTA Distribution</h6>
+                <h6 class="chart-card-title">CTA Distribution</h6>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -275,9 +436,9 @@
         </div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card">
+        <div class="chart-card">
             <div class="card-header">
-                <h6 class="mb-0"><i class="fas fa-images me-2"></i>Format Distribution</h6>
+                <h6 class="chart-card-title">Format Distribution</h6>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -291,11 +452,14 @@
 <!-- Competitor Comparison -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Competitor Analysis</h5>
+        <div class="glass-card">
+            <div class="glass-card__header">
+                <div>
+                    <h5 class="glass-card__title section-heading mb-0"><i class="fas fa-users me-2 text-primary"></i>Competitor Analysis</h5>
+                    <p class="glass-card__subtitle mb-0">Performance metrics for tracked competitors across platforms</p>
+                </div>
             </div>
-            <div class="card-body">
+            <div class="glass-card__body">
                 <div class="table-responsive">
                     <table class="table table-hover" id="competitorTable">
                         <thead>
@@ -322,12 +486,15 @@
 <!-- Ads Grid -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-ad me-2"></i>Recent Ads</h5>
+        <div class="glass-card">
+            <div class="glass-card__header">
+                <div>
+                    <h5 class="glass-card__title section-heading mb-0"><i class="fas fa-ad me-2 text-primary"></i>Recent Ads</h5>
+                    <p class="glass-card__subtitle mb-0">Latest creative launches from monitored competitors</p>
+                </div>
                 <span class="badge bg-primary" id="adsCount">0 ads</span>
             </div>
-            <div class="card-body">
+            <div class="glass-card__body">
                 <div class="row" id="adsGrid">
                     <!-- Ads will be populated by JavaScript -->
                 </div>
