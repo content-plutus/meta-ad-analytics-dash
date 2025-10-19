@@ -242,6 +242,25 @@
         margin-bottom: 1.25rem;
     }
     
+    /* Ad Card Typography Hierarchy */
+    .ad-card-advertiser {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 28px;
+        color: rgb(2, 8, 23);
+        margin: 0 0 8px 0;
+    }
+    
+    .ad-card-body {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 24px;
+        color: rgb(75, 85, 99);
+        margin: 0 0 12px 0;
+    }
+    
     .video-preview {
         position: relative;
     }
@@ -842,8 +861,8 @@ function createAdCard(ad) {
                     <h6 class="card-title">${ad.title || 'Untitled Ad'}</h6>
                     <span class="badge ${ad.is_active ? 'bg-success' : 'bg-secondary'}">${ad.is_active ? 'Active' : 'Inactive'}</span>
                 </div>
-                <p class="card-text text-muted small">${ad.page_name || 'Unknown Advertiser'}</p>
-                <p class="card-text">${(ad.body_text || '').substring(0, 100)}${ad.body_text && ad.body_text.length > 100 ? '...' : ''}</p>
+                <p class="ad-card-advertiser">${ad.page_name || 'Unknown Advertiser'}</p>
+                <p class="ad-card-body">${(ad.body_text || '').substring(0, 100)}${ad.body_text && ad.body_text.length > 100 ? '...' : ''}</p>
                 <div class="mb-2">
                     ${ad.cta_type ? `<span class="badge cta-badge">${ad.cta_type.replace(/_/g, ' ')}</span>` : ''}
                     ${ad.display_format ? `<span class="badge format-badge">${ad.display_format}</span>` : ''}
