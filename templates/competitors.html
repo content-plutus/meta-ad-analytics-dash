@@ -132,15 +132,35 @@
     
     .competitor-card h5.card-title {
         font-family: 'Nunito Sans', sans-serif;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 24px;
-        color: var(--text-primary);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 28px;
+        color: rgb(2, 8, 23);
         margin-bottom: 12px;
         font-style: normal;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
+    }
+    
+    /* Competitor Card Typography Hierarchy */
+    .competitor-meta-label {
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 16px;
+        color: rgb(107, 114, 128);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    
+    .competitor-meta-value {
+        font-family: 'Nunito Sans', monospace;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        color: rgb(75, 85, 99);
+        margin-top: 4px;
     }
 
     .competitor-card h5.card-title .competitor-name__label {
@@ -532,9 +552,9 @@ function createCompetitorCard(competitor) {
                     </div>
                 </div>
                 
-                <div class="mb-3 body-text">
-                    <span class="text-uppercase fw-semibold" style="letter-spacing: 0.08em; color: #64748B;">Page ID</span>
-                    <div class="font-monospace" style="font-size: 16px;">${competitor.page_id}</div>
+                <div class="mb-3">
+                    <div class="competitor-meta-label">Page ID</div>
+                    <div class="competitor-meta-value">${competitor.page_id}</div>
                 </div>
                 
                 <div class="mt-auto d-flex gap-2">
