@@ -5,81 +5,133 @@
 {% block extra_css %}
 <style>
     .competitor-card {
-        border-left: 4px solid var(--secondary-color);
-        transition: all 0.3s ease;
-    }
-    
-    .competitor-card.inactive {
-        border-left-color: #6c757d;
-        opacity: 0.8;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 18px;
+        transition: all 0.25s ease;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
     }
     
     .competitor-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        transform: translateY(-6px);
+        box-shadow: 0 26px 48px rgba(37, 99, 235, 0.18);
+        border-color: rgba(37, 99, 235, 0.2);
     }
     
-    .status-indicator {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        display: inline-block;
-        margin-right: 8px;
+    .competitor-card .card-body {
+        padding: 1.75rem;
+        font-family: 'Nunito Sans', 'Instrument Serif', serif;
+        font-size: 18px;
+        line-height: 28px;
+        color: #4B5563;
     }
     
-    .status-active {
-        background-color: var(--success-color);
+    .competitor-card h5.card-title {
+        font-family: 'Instrument Serif', serif;
+        font-size: 2.4rem;
+        letter-spacing: -0.5px;
+        color: #111827;
+        margin-bottom: 1rem;
     }
     
-    .status-inactive {
-        background-color: #6c757d;
+    .competitor-card.inactive {
+        opacity: 0.85;
+        filter: grayscale(12%);
     }
     
-    .priority-high {
-        color: var(--danger-color);
+    .status-pill,
+    .priority-pill,
+    .category-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 9999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.35rem 0.85rem;
+        letter-spacing: 0.04em;
     }
     
-    .priority-medium {
-        color: var(--warning-color);
+    .status-pill.active {
+        background: #DCFCE7;
+        color: #166534;
     }
     
-    .priority-low {
-        color: var(--success-color);
+    .status-pill.inactive {
+        background: #E2E8F0;
+        color: #475569;
+    }
+    
+    .priority-pill.high {
+        background: #FEE2E2;
+        color: #B91C1C;
+    }
+    
+    .priority-pill.medium {
+        background: #FEF3C7;
+        color: #B45309;
+    }
+    
+    .priority-pill.low {
+        background: #E0E7FF;
+        color: #4338CA;
+    }
+    
+    .category-pill {
+        background: #EEF2FF;
+        color: #4338CA;
     }
     
     .add-competitor-card {
-        border: 2px dashed #dee2e6;
-        background: #f8f9fa;
+        border: 2px dashed rgba(226, 232, 240, 0.9);
+        background: rgba(248, 250, 252, 0.8);
+        border-radius: 18px;
         display: flex;
         align-items: center;
         justify-content: center;
-        min-height: 200px;
-        cursor: pointer;
+        min-height: 220px;
         transition: all 0.3s ease;
+        font-family: 'Nunito Sans', sans-serif;
+        color: #475569;
     }
     
     .add-competitor-card:hover {
-        border-color: var(--secondary-color);
-        background: #e3f2fd;
+        background: rgba(219, 234, 254, 0.55);
+        border-color: rgba(37, 99, 235, 0.45);
+        color: #1D4ED8;
     }
     
     .competitor-stats {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 15px;
-        padding: 1.5rem;
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(79, 70, 229, 0.89));
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 1.75rem;
         text-align: center;
+        font-family: 'Nunito Sans', sans-serif;
     }
     
     .stats-number {
-        font-size: 2rem;
-        font-weight: bold;
+        font-size: 2.4rem;
+        font-weight: 700;
         display: block;
+        margin-bottom: 0.25rem;
     }
     
     .stats-label {
-        font-size: 0.9rem;
+        font-size: 0.95rem;
         opacity: 0.9;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    
+    .page-lead {
+        font-family: 'Nunito Sans', 'Instrument Serif', serif;
+        font-size: 18px;
+        line-height: 28px;
+        color: #4B5563;
+        margin-bottom: 2rem;
     }
 </style>
 {% endblock %}
@@ -89,12 +141,9 @@
     <div class="col-12">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h1 class="display-5">
-                    <i class="fas fa-users text-primary me-3"></i>
-                    Competitor Management
-                </h1>
-                <p class="lead text-muted">
-                    Manage your competitor list for ad monitoring and analysis
+                <h1 class="page-heading page-heading--left">Competitor Management</h1>
+                <p class="page-subheading-secondary page-subheading-secondary--left" style="margin-bottom: 1.5rem;">
+                    Monitor and analyze Meta ads from your competitors in real-time
                 </p>
             </div>
             <button class="btn btn-primary btn-lg" onclick="showAddCompetitorModal()">
@@ -133,8 +182,8 @@
 </div>
 
 <!-- Filters -->
-<div class="card mb-4">
-    <div class="card-body">
+<div class="card mb-4" style="font-family: 'Nunito Sans', sans-serif;">
+    <div class="card-body" style="font-size: 18px; line-height: 28px; color: #4B5563;">
         <div class="row">
             <div class="col-md-4 mb-3">
                 <label for="categoryFilter" class="form-label">Filter by Category</label>
@@ -348,15 +397,24 @@ function createCompetitorCard(competitor) {
     const col = document.createElement('div');
     col.className = 'col-md-4 mb-4';
     
-    const statusClass = competitor.active ? 'status-active' : 'status-inactive';
     const cardClass = competitor.active ? 'competitor-card' : 'competitor-card inactive';
-    const priorityClass = `priority-${competitor.priority}`;
+    const statusPillClass = competitor.active ? 'status-pill active' : 'status-pill inactive';
+    const statusLabel = competitor.active ? 'Active' : 'Inactive';
+    const priorityClass = `priority-pill ${competitor.priority}`;
+    const categoryChip = `<span class="category-pill"><span>🏷️</span>${competitor.category || 'Uncategorized'}</span>`;
     
     col.innerHTML = `
-        <div class="card ${cardClass} h-100">
-            <div class="card-body">
+        <div class="${cardClass} h-100">
+            <div class="card-body d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h5 class="card-title">${competitor.name}</h5>
+                    <div>
+                        <h5 class="card-title">${competitor.name}</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="${statusPillClass}"><span>${competitor.active ? '🟢' : '⚪'}</span>${statusLabel}</span>
+                            <span class="${priorityClass}"><span>${competitor.priority === 'high' ? '🔥' : competitor.priority === 'low' ? '🌱' : '⚖️'}</span>${competitor.priority.charAt(0).toUpperCase() + competitor.priority.slice(1)} Priority</span>
+                            ${categoryChip}
+                        </div>
+                    </div>
                     <div class="dropdown">
                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                             <i class="fas fa-ellipsis-v"></i>
@@ -377,30 +435,12 @@ function createCompetitorCard(competitor) {
                     </div>
                 </div>
                 
-                <div class="mb-2">
-                    <span class="${statusClass} status-indicator"></span>
-                    <small class="text-muted">${competitor.active ? 'Active' : 'Inactive'}</small>
+                <div class="mb-3 body-text">
+                    <span class="text-uppercase fw-semibold" style="letter-spacing: 0.08em; color: #64748B;">Page ID</span>
+                    <div class="font-monospace" style="font-size: 16px;">${competitor.page_id}</div>
                 </div>
                 
-                <div class="mb-2">
-                    <small class="text-muted">Category:</small>
-                    <div>${competitor.category || 'Uncategorized'}</div>
-                </div>
-                
-                <div class="mb-2">
-                    <small class="text-muted">Priority:</small>
-                    <div class="${priorityClass}">
-                        <i class="fas fa-flag me-1"></i>
-                        ${competitor.priority.charAt(0).toUpperCase() + competitor.priority.slice(1)}
-                    </div>
-                </div>
-                
-                <div class="mb-3">
-                    <small class="text-muted">Page ID:</small>
-                    <div class="font-monospace small">${competitor.page_id}</div>
-                </div>
-                
-                <div class="d-flex gap-2">
+                <div class="mt-auto d-flex gap-2">
                     <a href="${competitor.facebook_url}" target="_blank" class="btn btn-outline-primary btn-sm flex-fill">
                         <i class="fab fa-facebook me-1"></i>Facebook
                     </a>
