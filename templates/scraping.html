@@ -248,24 +248,24 @@
     
     .quick-preset {
         cursor: pointer;
-        transition: all 0.3s ease;
-        border: 1px solid rgba(226, 232, 240, 0.8);
-        border-radius: 16px;
-        background: rgba(246, 248, 255, 0.85);
+        transition: transform var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-lg);
+        background: var(--bg-primary);
         font-family: 'Nunito Sans', sans-serif;
     }
     
     .quick-preset:hover {
-        background: rgba(37, 99, 235, 0.08);
-        border-color: rgba(37, 99, 235, 0.35);
-        transform: translateY(-4px);
-        box-shadow: 0 24px 38px -32px rgba(37, 99, 235, 0.35);
+        background: var(--neutral-50);
+        border-color: var(--brand-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
     }
     
     .quick-preset.selected {
-        background: rgba(37, 99, 235, 0.15);
-        border-color: rgba(37, 99, 235, 0.45);
-        box-shadow: 0 28px 45px -30px rgba(37, 99, 235, 0.4);
+        background: var(--info-bg);
+        border-color: var(--brand-primary);
+        box-shadow: var(--shadow-md);
     }
 
     .scraping-card .card-header,
