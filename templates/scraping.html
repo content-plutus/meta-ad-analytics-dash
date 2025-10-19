@@ -130,27 +130,37 @@
         font-size: 16px;
         color: var(--brand-primary);
     }
+    
+    /* Quick Preset Cards */
+    .preset-icon {
+        flex-shrink: 0;
+        width: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .preset-content {
+        flex: 1;
+        min-width: 0;
+    }
 
-    .preset-title-sm {
+    .preset-title {
         font-family: 'Nunito Sans', sans-serif;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: 16px;
+        line-height: 24px;
         font-weight: 600;
         color: var(--text-primary);
         letter-spacing: -0.02em;
-        text-transform: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin: 4px auto 0 auto;
+        margin: 0;
     }
 
     .preset-description {
-        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
-        font-size: 14px;
-        line-height: 22px;
-        color: #374151;
-        margin: 4px 0 0 0;
+        font-family: 'Nunito Sans', sans-serif;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--text-secondary);
+        margin: 0;
     }
 
     .parameter-section {
@@ -259,6 +269,10 @@
         font-family: 'Nunito Sans', sans-serif;
     }
     
+    .quick-preset .card-body {
+        padding: 20px;
+    }
+    
     .quick-preset:hover {
         background: var(--neutral-50);
         border-color: var(--brand-primary);
@@ -334,28 +348,40 @@
     <div class="row">
         <div class="col-md-4 mb-3">
             <div class="card quick-preset" onclick="applyPreset('recent')">
-                <div class="card-body text-center">
-                    <i class="fas fa-clock fa-2x text-primary mb-2"></i>
-                    <h6 class="card-heading-sm justify-content-center">Recent Ads</h6>
-                    <p class="preset-description">Last 7 days, 50 ads per competitor</p>
+                <div class="card-body d-flex align-items-start gap-3">
+                    <div class="preset-icon">
+                        <i class="fas fa-clock fa-2x text-primary"></i>
+                    </div>
+                    <div class="preset-content flex-grow-1">
+                        <h6 class="preset-title mb-1">Recent Ads</h6>
+                        <p class="preset-description mb-0">Last 7 days, 50 ads per competitor</p>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4 mb-3">
             <div class="card quick-preset" onclick="applyPreset('comprehensive')">
-                <div class="card-body text-center">
-                    <i class="fas fa-database fa-2x text-success mb-2"></i>
-                    <p class="preset-description mb-1">All active ads, 200 ads per competitor</p>
-                    <span class="preset-title-sm d-block">Comprehensive</span>
+                <div class="card-body d-flex align-items-start gap-3">
+                    <div class="preset-icon">
+                        <i class="fas fa-database fa-2x text-success"></i>
+                    </div>
+                    <div class="preset-content flex-grow-1">
+                        <h6 class="preset-title mb-1">Comprehensive</h6>
+                        <p class="preset-description mb-0">All active ads, 200 ads per competitor</p>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4 mb-3">
             <div class="card quick-preset" onclick="applyPreset('monthly')">
-                <div class="card-body text-center">
-                    <i class="fas fa-calendar fa-2x text-warning mb-2"></i>
-                    <h6 class="card-heading-sm justify-content-center">Monthly Analysis</h6>
-                    <p class="preset-description">Last 30 days, 100 ads per competitor</p>
+                <div class="card-body d-flex align-items-start gap-3">
+                    <div class="preset-icon">
+                        <i class="fas fa-calendar fa-2x text-warning"></i>
+                    </div>
+                    <div class="preset-content flex-grow-1">
+                        <h6 class="preset-title mb-1">Monthly Analysis</h6>
+                        <p class="preset-description mb-0">Last 30 days, 100 ads per competitor</p>
+                    </div>
                 </div>
             </div>
         </div>
