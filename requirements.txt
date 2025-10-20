@@ -11,3 +11,7 @@ click==8.1.7
 blinker==1.6.3
 importlib-metadata==6.8.0
 zipp==3.17.0
+
+# Database dependencies
+SQLAlchemy==1.4.54
+alembic==1.13.1
