@@ -150,20 +150,22 @@
     }
 
     .preset-title {
-        font-family: 'Nunito Sans', sans-serif;
-        font-size: 20px;
-        line-height: 28px;
-        font-weight: 500;
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 600;
+        letter-spacing: -0.6px;
         color: rgb(2, 8, 23);
-        margin: 0 0 12px 0;
+        margin: 0 0 16px 0;
     }
 
     .preset-description {
-        font-family: 'Nunito Sans', sans-serif;
-        font-size: 16px;
-        line-height: 24px;
-        color: rgb(75, 85, 99);
-        margin: 0;
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif !important;
+        font-size: 16px !important;
+        line-height: 26px !important;
+        font-weight: 400;
+        color: rgb(75, 85, 99) !important;
+        margin: 0px;
     }
 
     .parameter-section {
@@ -180,10 +182,10 @@
     .parameter-section label,
     .parameter-section small,
     .parameter-section .form-text {
-        font-family: 'Nunito Sans', sans-serif;
-        font-size: 18px;
-        line-height: 28px;
-        color: var(--text-secondary);
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif;
+        font-size: 16px;
+        line-height: 26px;
+        color: rgb(75, 85, 99);
     }
     
     .progress-section {
@@ -309,10 +311,12 @@
 
     .scraping-card .section-heading--compact,
     .scraping-history-card .section-heading--compact {
-        font-size: 18px;
-        line-height: 26px;
-        letter-spacing: -0.3px;
-        color: #020817;
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 600;
+        letter-spacing: -0.6px;
+        color: rgb(2, 8, 23);
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
@@ -320,21 +324,39 @@
 
     .scraping-card .section-heading--compact i,
     .scraping-history-card .section-heading--compact i {
-        font-size: 18px;
+        font-size: 24px;
         color: #2563EB;
     }
 
     .scraping-card .card-body h6,
     .scraping-history-card .card-body h6 {
-        font-family: "Nunito Sans", "Nunito Sans Fallback", sans-serif;
-        font-size: 14px;
-        line-height: 20px;
-        font-weight: 500;
-        color: #111827;
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif;
+        font-size: 18px;
+        line-height: 28px;
+        font-weight: 600;
+        color: rgb(2, 8, 23);
         margin-bottom: 0.5rem;
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
+    }
+
+    /* Status values styling */
+    #statusText, #selectedCount, #estimatedDuration {
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif;
+        font-size: 16px;
+        line-height: 26px;
+        font-weight: 400;
+        color: rgb(75, 85, 99);
+    }
+
+    /* No recent jobs text */
+    .scraping-history-card .body-text {
+        font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif !important;
+        font-size: 16px !important;
+        line-height: 26px !important;
+        font-weight: 400;
+        color: rgb(75, 85, 99) !important;
     }
 </style>
 {% endblock %}
@@ -373,7 +395,7 @@
                         <i class="fas fa-database"></i>
                     </div>
                     <h3 class="preset-title">Comprehensive</h3>
-                    <p class="preset-description">All active ads, 200 ads per competitor. Complete dataset for in-depth analysis and research.</p>
+                    <p class="preset-description">All active ads, 200 per competitor. Complete dataset for in-depth analysis and research.</p>
                 </div>
             </div>
         </div>

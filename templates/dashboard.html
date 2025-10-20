@@ -380,28 +380,24 @@
         <div class="metric-card metric-card--emerald">
             <div class="metric-title">Total Ads</div>
             <span class="metric-number" id="totalAds">-</span>
-            <div class="metric-label">Total Ads</div>
         </div>
     </div>
     <div class="col-md-3 mb-3">
         <div class="metric-card metric-card--rose">
             <div class="metric-title">Active Ads</div>
             <span class="metric-number" id="activeAds">-</span>
-            <div class="metric-label">Active Ads</div>
         </div>
     </div>
     <div class="col-md-3 mb-3">
         <div class="metric-card metric-card--sky">
             <div class="metric-title">Competitors</div>
             <span class="metric-number" id="totalCompetitors">-</span>
-            <div class="metric-label">Competitors</div>
         </div>
     </div>
     <div class="col-md-3 mb-3">
         <div class="metric-card metric-card--amber">
             <div class="metric-title">Unique CTAs</div>
             <span class="metric-number" id="uniqueCTAs">-</span>
-            <div class="metric-label">Unique CTAs</div>
         </div>
     </div>
 </div>
@@ -459,7 +455,7 @@
             </div>
             <div class="card-body">
                 <div class="chart-container">
-                    <canvas id="platformChart"></canvas>
+                    <div id="platformChart"></div>
                 </div>
             </div>
         </div>
@@ -471,7 +467,7 @@
             </div>
             <div class="card-body">
                 <div class="chart-container">
-                    <canvas id="ctaChart"></canvas>
+                    <div id="ctaChart"></div>
                 </div>
             </div>
         </div>
@@ -483,7 +479,7 @@
             </div>
             <div class="card-body">
                 <div class="chart-container">
-                    <canvas id="formatChart"></canvas>
+                    <div id="formatChart"></div>
                 </div>
             </div>
         </div>
@@ -657,88 +653,457 @@ function updateFilters(data) {
     });
 }
 
-// Update charts
+// Update charts with beautiful ApexCharts
 function updateCharts(chartsData) {
     // Destroy existing charts
     Object.values(charts).forEach(chart => {
-        if (chart) chart.destroy();
+        if (chart && chart.destroy) {
+            chart.destroy();
+        }
     });
     
-    // Platform Chart
-    if (chartsData.platform_distribution) {
-        const ctx = document.getElementById('platformChart').getContext('2d');
-        charts.platform = new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: Object.keys(chartsData.platform_distribution),
-                datasets: [{
-                    data: Object.values(chartsData.platform_distribution),
-                    backgroundColor: ['#3498db', '#e74c3c', '#f39c12', '#27ae60', '#9b59b6']
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
-    }
+    // Define a consistent color palette
+    const colorPalette = {
+        primary: '#2563EB',
+        success: '#16A34A', 
+        warning: '#F59E0B',
+        info: '#0EA5E9',
+        purple: '#8B5CF6',
+        pink: '#EC4899',
+        indigo: '#6366F1',
+        gray: '#64748B'
+    };
     
-    // CTA Chart
-    if (chartsData.cta_distribution) {
-        const ctx = document.getElementById('ctaChart').getContext('2d');
-        charts.cta = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: Object.keys(chartsData.cta_distribution).map(cta => cta.replace(/_/g, ' ')),
-                datasets: [{
-                    data: Object.values(chartsData.cta_distribution),
-                    backgroundColor: '#3498db'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
+    // Platform Distribution Chart - Beautiful Donut with Gradients
+    if (chartsData.platform_distribution) {
+        const platformLabels = Object.keys(chartsData.platform_distribution);
+        const platformValues = Object.values(chartsData.platform_distribution);
+        
+        const platformOptions = {
+            series: platformValues,
+            chart: {
+                type: 'donut',
+                height: 260,
+                fontFamily: 'Nunito Sans, sans-serif',
+                animations: {
+                    enabled: true,
+                    easing: 'easeinout',
+                    speed: 800,
+                    animateGradually: {
+                        enabled: true,
+                        delay: 150
+                    },
+                    dynamicAnimation: {
+                        enabled: true,
+                        speed: 350
                     }
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true
+                dropShadow: {
+                    enabled: true,
+                    top: 3,
+                    left: 0,
+                    blur: 8,
+                    opacity: 0.1
+                }
+            },
+            labels: platformLabels,
+            colors: [colorPalette.primary, colorPalette.purple, colorPalette.success, colorPalette.warning, colorPalette.info],
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shade: 'light',
+                    type: 'horizontal',
+                    shadeIntensity: 0.25,
+                    gradientToColors: [colorPalette.info, colorPalette.pink, colorPalette.warning, colorPalette.indigo, colorPalette.purple],
+                    inverseColors: true,
+                    opacityFrom: 0.85,
+                    opacityTo: 0.55,
+                    stops: [0, 50, 100]
+                }
+            },
+            stroke: {
+                width: 0
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '65%',
+                        labels: {
+                            show: true,
+                            total: {
+                                show: true,
+                                showAlways: true,
+                                label: 'Total Platforms',
+                                fontSize: '13px',
+                                fontWeight: 600,
+                                color: '#374151',
+                                formatter: function (w) {
+                                    return platformValues.reduce((a, b) => a + b, 0);
+                                }
+                            },
+                            value: {
+                                show: true,
+                                fontSize: '26px',
+                                fontWeight: 700,
+                                color: '#111827'
+                            }
+                        }
                     }
                 }
-            }
-        });
-    }
-    
-    // Format Chart
-    if (chartsData.format_distribution) {
-        const ctx = document.getElementById('formatChart').getContext('2d');
-        charts.format = new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: Object.keys(chartsData.format_distribution),
-                datasets: [{
-                    data: Object.values(chartsData.format_distribution),
-                    backgroundColor: ['#27ae60', '#e74c3c', '#f39c12', '#9b59b6', '#34495e']
-                }]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return Math.round(val) + '%';
+                },
+                style: {
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    colors: ['#ffffff']
+                },
+                background: {
+                    enabled: true,
+                    foreColor: '#000',
+                    borderRadius: 4,
+                    padding: 4,
+                    opacity: 0.75,
+                    borderWidth: 0
+                },
+                dropShadow: {
+                    enabled: true,
+                    top: 1,
+                    left: 1,
+                    blur: 2,
+                    color: '#000',
+                    opacity: 0.5
+                }
+            },
+            legend: {
+                position: 'bottom',
+                horizontalAlign: 'center',
+                fontSize: '11px',
+                fontWeight: 500,
+                floating: false,
+                labels: {
+                    colors: '#4B5563',
+                    useSeriesColors: false
+                },
+                markers: {
+                    width: 8,
+                    height: 8,
+                    strokeWidth: 0,
+                    radius: 2
+                },
+                itemMargin: {
+                    horizontal: 10,
+                    vertical: 4
+                },
+                formatter: function(seriesName, opts) {
+                    // Shorten long names for compact display
+                    if (seriesName === 'AUDIENCE_NETWORK') return 'AUD. NETWORK';
+                    return seriesName;
+                },
+                offsetY: 0
+            },
+            tooltip: {
+                style: {
+                    fontSize: '14px',
+                    fontFamily: 'Nunito Sans, sans-serif'
+                },
+                y: {
+                    formatter: function(val) {
+                        return val + ' ads';
+                    }
+                }
+            },
+            responsive: [{
+                breakpoint: 480,
+                options: {
+                    chart: {
+                        height: 200
+                    },
                     legend: {
                         position: 'bottom'
                     }
                 }
+            }]
+        };
+        
+        charts.platform = new ApexCharts(document.querySelector('#platformChart'), platformOptions);
+        charts.platform.render();
+    }
+    
+    // CTA Distribution Chart - Modern Column Chart
+    if (chartsData.cta_distribution) {
+        const ctaLabels = Object.keys(chartsData.cta_distribution).map(cta => cta.replace(/_/g, ' '));
+        const ctaValues = Object.values(chartsData.cta_distribution);
+        
+        const ctaOptions = {
+            series: [{
+                name: 'Call to Actions',
+                data: ctaValues
+            }],
+            chart: {
+                type: 'bar',
+                height: 260,
+                fontFamily: 'Nunito Sans, sans-serif',
+                toolbar: {
+                    show: false
+                },
+                animations: {
+                    enabled: true,
+                    easing: 'easeinout',
+                    speed: 800,
+                    animateGradually: {
+                        enabled: true,
+                        delay: 150
+                    }
+                }
+            },
+            colors: [colorPalette.primary],
+            plotOptions: {
+                bar: {
+                    borderRadius: 8,
+                    borderRadiusApplication: 'end',
+                    columnWidth: '60%',
+                    distributed: true
+                }
+            },
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shade: 'light',
+                    type: 'vertical',
+                    shadeIntensity: 0.25,
+                    gradientToColors: [colorPalette.info],
+                    inverseColors: false,
+                    opacityFrom: 0.85,
+                    opacityTo: 0.55,
+                    stops: [0, 100]
+                }
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return val;
+                },
+                offsetY: -20,
+                style: {
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    colors: [colorPalette.gray]
+                }
+            },
+            xaxis: {
+                categories: ctaLabels,
+                labels: {
+                    style: {
+                        colors: '#4B5563',
+                        fontSize: '12px',
+                        fontWeight: 500
+                    },
+                    rotate: -45
+                },
+                axisBorder: {
+                    show: false
+                },
+                axisTicks: {
+                    show: false
+                }
+            },
+            yaxis: {
+                labels: {
+                    style: {
+                        colors: '#4B5563',
+                        fontSize: '12px',
+                        fontWeight: 500
+                    }
+                }
+            },
+            grid: {
+                show: true,
+                borderColor: '#E2E8F0',
+                strokeDashArray: 3,
+                position: 'back',
+                xaxis: {
+                    lines: {
+                        show: false
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: true
+                    }
+                }
+            },
+            legend: {
+                show: false
+            },
+            tooltip: {
+                style: {
+                    fontSize: '14px',
+                    fontFamily: 'Nunito Sans, sans-serif'
+                },
+                y: {
+                    formatter: function(val) {
+                        return val + ' ads';
+                    }
+                }
             }
-        });
+        };
+        
+        charts.cta = new ApexCharts(document.querySelector('#ctaChart'), ctaOptions);
+        charts.cta.render();
+    }
+    
+    // Format Distribution Chart - Beautiful Donut
+    if (chartsData.format_distribution) {
+        const formatLabels = Object.keys(chartsData.format_distribution);
+        const formatValues = Object.values(chartsData.format_distribution);
+        
+        const formatOptions = {
+            series: formatValues,
+            chart: {
+                type: 'donut',
+                height: 260,
+                fontFamily: 'Nunito Sans, sans-serif',
+                animations: {
+                    enabled: true,
+                    easing: 'easeinout',
+                    speed: 800,
+                    animateGradually: {
+                        enabled: true,
+                        delay: 150
+                    }
+                },
+                dropShadow: {
+                    enabled: true,
+                    top: 3,
+                    left: 0,
+                    blur: 8,
+                    opacity: 0.1
+                }
+            },
+            labels: formatLabels,
+            colors: [colorPalette.success, colorPalette.warning, colorPalette.purple, colorPalette.pink, colorPalette.indigo, colorPalette.info],
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shade: 'light',
+                    type: 'horizontal',
+                    shadeIntensity: 0.25,
+                    gradientToColors: [colorPalette.warning, colorPalette.purple, colorPalette.pink, colorPalette.indigo, colorPalette.info, colorPalette.primary],
+                    inverseColors: true,
+                    opacityFrom: 0.85,
+                    opacityTo: 0.55,
+                    stops: [0, 50, 100]
+                }
+            },
+            stroke: {
+                width: 0
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '65%',
+                        labels: {
+                            show: true,
+                            total: {
+                                show: true,
+                                showAlways: true,
+                                label: 'Total Formats',
+                                fontSize: '14px',
+                                fontWeight: 600,
+                                color: '#374151',
+                                formatter: function (w) {
+                                    return formatValues.reduce((a, b) => a + b, 0);
+                                }
+                            },
+                            value: {
+                                show: true,
+                                fontSize: '28px',
+                                fontWeight: 700,
+                                color: '#111827'
+                            }
+                        }
+                    }
+                }
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return Math.round(val) + '%';
+                },
+                style: {
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    colors: ['#ffffff']
+                },
+                background: {
+                    enabled: true,
+                    foreColor: '#000',
+                    borderRadius: 4,
+                    padding: 4,
+                    opacity: 0.75,
+                    borderWidth: 0
+                },
+                dropShadow: {
+                    enabled: true,
+                    top: 1,
+                    left: 1,
+                    blur: 2,
+                    color: '#000',
+                    opacity: 0.5
+                }
+            },
+            legend: {
+                position: 'bottom',
+                horizontalAlign: 'center',
+                fontSize: '11px',
+                fontWeight: 500,
+                floating: false,
+                labels: {
+                    colors: '#4B5563',
+                    useSeriesColors: false
+                },
+                markers: {
+                    width: 8,
+                    height: 8,
+                    strokeWidth: 0,
+                    radius: 2
+                },
+                itemMargin: {
+                    horizontal: 10,
+                    vertical: 4
+                },
+                offsetY: 0
+            },
+            tooltip: {
+                style: {
+                    fontSize: '14px',
+                    fontFamily: 'Nunito Sans, sans-serif'
+                },
+                y: {
+                    formatter: function(val) {
+                        return val + ' ads';
+                    }
+                }
+            },
+            responsive: [{
+                breakpoint: 480,
+                options: {
+                    chart: {
+                        height: 200
+                    },
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }]
+        };
+        
+        charts.format = new ApexCharts(document.querySelector('#formatChart'), formatOptions);
+        charts.format.render();
     }
 }
 

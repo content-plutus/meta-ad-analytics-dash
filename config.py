@@ -5,6 +5,10 @@ import os
 from typing import List, Dict, Any
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 @dataclass
 class Competitor:
@@ -72,7 +76,7 @@ class Config:
     DASHBOARD_DATA_FILE = "dashboard_data.json"
     
     # Dashboard Configuration
-    DASHBOARD_PORT = int(os.getenv("DASHBOARD_PORT", "8080"))
+    DASHBOARD_PORT = int(os.getenv("DASHBOARD_PORT", "9999"))
     DASHBOARD_HOST = os.getenv("DASHBOARD_HOST", "localhost")
     
     # Analysis Configuration
