@@ -191,14 +191,31 @@
         /* Clean card body */
     }
     
-    .ad-card {
-        border-left: 3px solid var(--brand-primary);
-        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+    /* Ensure ad cards use neutral borders consistently (no brand accents) */
+    .card.ad-card {
+        border: 1px solid var(--border-primary) !important;
+        border-left-width: 1px !important;
+        border-right-width: 1px !important;
+        border-left-color: var(--border-primary) !important;
+        border-right-color: var(--border-primary) !important;
+        border-radius: var(--radius-lg);
+        background: var(--bg-primary);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
     }
     
-    .ad-card:hover {
+    .card.ad-card:hover {
         transform: translateY(-2px);
         box-shadow: var(--shadow-md);
+        border-color: var(--border-secondary);
+    }
+
+    /* Prevent focus states within the card from creating brand-colored rings on the card itself */
+    .card.ad-card:focus,
+    .card.ad-card:focus-within {
+        outline: none !important;
+        box-shadow: var(--shadow-sm) !important;
+        border-color: var(--border-primary) !important;
     }
     
     .ad-image {

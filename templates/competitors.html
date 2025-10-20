@@ -179,6 +179,12 @@
         opacity: 0.85;
         filter: grayscale(12%);
     }
+
+    .page-heading.page-heading--neutral {
+        background: none;
+        color: rgb(17, 24, 39);
+        -webkit-text-fill-color: rgb(17, 24, 39);
+    }
     
     .status-pill,
     .priority-pill,
@@ -255,7 +261,7 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="page-heading">Competitor Management</h1>
+        <h1 class="page-heading page-heading--neutral">Competitor Management</h1>
         <p class="page-subheading-secondary">
             Monitor and analyze Meta ads from your competitors in real-time
         </p>
