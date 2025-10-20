@@ -72,8 +72,8 @@ class Config:
     DASHBOARD_DATA_FILE = "dashboard_data.json"
     
     # Dashboard Configuration
-    DASHBOARD_PORT = 8080
-    DASHBOARD_HOST = "localhost"
+    DASHBOARD_PORT = int(os.getenv("DASHBOARD_PORT", "8080"))
+    DASHBOARD_HOST = os.getenv("DASHBOARD_HOST", "localhost")
     
     # Analysis Configuration
     ANALYSIS_METRICS = [

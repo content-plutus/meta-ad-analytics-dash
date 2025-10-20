@@ -11,8 +11,14 @@ import threading
 import time
 
 from config import Config, Competitor
-from enhanced_scraper import EnhancedMetaAdScraper
-from data_processor import AdDataProcessor
+# Lazy imports for heavy modules to avoid startup dependency issues
+EnhancedMetaAdScraper = None
+
+def _lazy_imports():
+    global EnhancedMetaAdScraper
+    if EnhancedMetaAdScraper is None:
+        from enhanced_scraper import EnhancedMetaAdScraper as _Scraper
+        EnhancedMetaAdScraper = _Scraper
 
 app = Flask(__name__)
 app.secret_key = 'your-secret-key-change-this-in-production'
@@ -214,6 +220,7 @@ def run_scraping_background(selected_competitors, custom_params):
     })
     
     try:
+        _lazy_imports()
         scraper = EnhancedMetaAdScraper()
         
         # Test API connection
