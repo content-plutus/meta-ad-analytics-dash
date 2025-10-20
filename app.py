@@ -13,6 +13,7 @@ import time
 from config import Config, Competitor
 from database.connection import init_database, get_database_info
 from repositories.competitor_repository import CompetitorRepository
+from repositories.job_repository import JobRepository, get_recent_jobs, get_current_running_job
 from sqlalchemy.exc import IntegrityError
 
 # Lazy imports for heavy modules to avoid startup dependency issues
@@ -209,8 +210,46 @@ def api_start_scraping():
 
 @app.route('/api/scrape/status', methods=['GET'])
 def api_scraping_status():
-    """API endpoint to get scraping status"""
-    return jsonify(scraping_status)
+    """API endpoint to get scraping status from database"""
+    try:
+        # Check for running job in database
+        running_job = get_current_running_job()
+        
+        if running_job:
+            # Return database status for running job
+            status = {
+                'is_running': True,
+                'job_id': running_job.id,
+                'progress': running_job.progress,
+                'message': running_job.message,
+                'start_time': running_job.start_time.isoformat(),
+                'results': None
+            }
+            
+            # Calculate elapsed time
+            if running_job.start_time:
+                elapsed = datetime.now() - running_job.start_time.replace(tzinfo=None)
+                status['elapsed_seconds'] = int(elapsed.total_seconds())
+            
+            return jsonify(status)
+        else:
+            # Check in-memory status for recently completed jobs
+            if scraping_status.get('results'):
+                return jsonify(scraping_status)
+            else:
+                # Return default ready status
+                return jsonify({
+                    'is_running': False,
+                    'progress': 0,
+                    'message': 'Ready',
+                    'start_time': None,
+                    'results': None
+                })
+                
+    except Exception as e:
+        print(f"Database error in api_scraping_status: {e}")
+        # Fallback to in-memory status
+        return jsonify(scraping_status)
 
 @app.route('/api/dashboard-data', methods=['GET'])
 def api_get_dashboard_data():
@@ -257,64 +296,168 @@ def api_get_analytics():
             'message': f'Error loading analytics: {str(e)}'
         }), 500
 
+@app.route('/api/jobs/recent', methods=['GET'])
+def api_get_recent_jobs():
+    """API endpoint to get recent scraping jobs"""
+    try:
+        limit = request.args.get('limit', 10, type=int)
+        
+        with JobRepository() as repo:
+            jobs = repo.get_recent_jobs(limit=limit)
+            return jsonify([job.to_dict() for job in jobs])
+            
+    except Exception as e:
+        print(f"Database error in api_get_recent_jobs: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error loading recent jobs: {str(e)}'
+        }), 500
+
+@app.route('/api/jobs/<int:job_id>', methods=['GET'])
+def api_get_job(job_id):
+    """API endpoint to get specific job details"""
+    try:
+        with JobRepository() as repo:
+            job = repo.get_by_id(job_id)
+            if job:
+                return jsonify(job.to_dict())
+            else:
+                return jsonify({
+                    'success': False,
+                    'message': 'Job not found'
+                }), 404
+                
+    except Exception as e:
+        print(f"Database error in api_get_job: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error loading job: {str(e)}'
+        }), 500
+
+@app.route('/api/jobs/statistics', methods=['GET'])
+def api_get_job_statistics():
+    """API endpoint to get job statistics"""
+    try:
+        with JobRepository() as repo:
+            stats = repo.get_jobs_statistics()
+            return jsonify(stats)
+            
+    except Exception as e:
+        print(f"Database error in api_get_job_statistics: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error loading job statistics: {str(e)}'
+        }), 500
+
 def run_scraping_background(selected_competitors, custom_params):
-    """Run scraping process in background thread"""
+    """Run scraping process in background thread with database job tracking"""
     global scraping_status
-    
-    scraping_status.update({
-        'is_running': True,
-        'progress': 0,
-        'message': 'Initializing scraper...',
-        'start_time': datetime.now().isoformat(),
-        'results': None
-    })
+    job_id = None
     
     try:
+        # Create job record in database
+        from repositories.job_repository import JobRepository, create_job
+        from repositories.competitor_repository import get_competitor_by_page_id
+        
+        # Get competitor IDs from page_ids
+        competitor_ids = []
+        competitor_objects = []
+        for page_id in selected_competitors:
+            comp = get_competitor_by_page_id(page_id)
+            if comp:
+                competitor_ids.append(comp.id)
+                competitor_objects.append(comp.to_config_competitor())
+        
+        # Create job record
+        job = create_job({
+            'status': 'running',
+            'start_time': datetime.utcnow(),
+            'progress': 0,
+            'message': 'Initializing scraper...',
+            'config_json': {
+                'selected_competitors': selected_competitors,
+                'custom_params': custom_params
+            },
+            'created_by': 'web_interface'
+        }, competitor_ids)
+        
+        job_id = job.id
+        print(f"✅ Created job record with ID: {job_id}")
+        
+        # Update in-memory status for immediate UI feedback
+        scraping_status.update({
+            'is_running': True,
+            'job_id': job_id,
+            'progress': 0,
+            'message': 'Initializing scraper...',
+            'start_time': datetime.now().isoformat(),
+            'results': None
+        })
+    
+    # Continue with scraping process
         _lazy_imports()
         scraper = EnhancedMetaAdScraper()
         
+        def update_job_progress(progress, message):
+            """Helper function to update both database and in-memory status"""
+            if job_id:
+                from repositories.job_repository import update_job_status
+                update_job_status(job_id, 'running', message, progress)
+            scraping_status.update({
+                'progress': progress,
+                'message': message
+            })
+        
         # Test API connection
-        scraping_status.update({
-            'progress': 10,
-            'message': 'Testing API connection...'
-        })
+        update_job_progress(10, 'Testing API connection...')
         
         if not scraper.test_api_connection():
             raise Exception("Failed to connect to Apify API")
         
-        # Prepare competitors list
-        scraping_status.update({
-            'progress': 20,
-            'message': 'Preparing competitor list...'
-        })
+        # Prepare competitors list  
+        update_job_progress(20, 'Preparing competitor list...')
         
-        if selected_competitors:
-            # Filter to selected competitors
-            competitors = [comp for comp in Config.COMPETITORS if comp.page_id in selected_competitors]
-        else:
-            # Use all active competitors
-            competitors = Config.get_active_competitors()
+        # Use the competitor objects we already retrieved
+        competitors = competitor_objects if competitor_objects else Config.get_active_competitors()
         
         if not competitors:
             raise Exception("No competitors selected for scraping")
         
         # Start scraping
-        scraping_status.update({
-            'progress': 30,
-            'message': f'Scraping ads for {len(competitors)} competitors...'
-        })
+        update_job_progress(30, f'Scraping ads for {len(competitors)} competitors...')
         
         ads_data = scraper.scrape_competitors(competitors, custom_params)
         
         # Process data
-        scraping_status.update({
-            'progress': 70,
-            'message': 'Processing and analyzing data...'
-        })
+        update_job_progress(70, 'Processing and analyzing data...')
         
         processed_data = scraper.process_and_analyze(ads_data)
         
-        # Complete
+        # Get filename for raw data file
+        raw_filename = None
+        if hasattr(scraper, 'last_raw_file'):
+            raw_filename = scraper.last_raw_file
+        else:
+            # Try to find most recent raw file
+            import glob
+            raw_files = glob.glob(os.path.join(Config.OUTPUT_DIR, 'raw_ads_*.json'))
+            if raw_files:
+                raw_filename = os.path.basename(max(raw_files, key=os.path.getctime))
+        
+        # Complete job in database
+        if job_id:
+            from repositories.job_repository import update_job_status
+            update_job_status(
+                job_id, 
+                'completed', 
+                'Scraping completed successfully!', 
+                100,
+                total_ads=processed_data.get('total_ads', 0),
+                raw_data_file=raw_filename,
+                processed_data_file='processed_ads_data.json'
+            )
+        
+        # Update in-memory status for UI
         scraping_status.update({
             'progress': 100,
             'message': 'Scraping completed successfully!',
@@ -325,13 +468,30 @@ def run_scraping_background(selected_competitors, custom_params):
             }
         })
         
+        print(f"✅ Job {job_id} completed successfully")
+        
         # Keep status for 5 minutes then reset
         time.sleep(300)
         
     except Exception as e:
+        error_message = f'Scraping failed: {str(e)}'
+        print(f"❌ Job {job_id} failed: {e}")
+        
+        # Update job status in database
+        if job_id:
+            from repositories.job_repository import update_job_status
+            update_job_status(
+                job_id,
+                'failed',
+                error_message,
+                progress=scraping_status.get('progress', 0),
+                error_message=str(e)
+            )
+        
+        # Update in-memory status
         scraping_status.update({
             'progress': 0,
-            'message': f'Scraping failed: {str(e)}',
+            'message': error_message,
             'results': None
         })
         
