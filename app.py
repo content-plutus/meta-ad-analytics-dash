@@ -11,6 +11,10 @@ import threading
 import time
 
 from config import Config, Competitor
+from database.connection import init_database, get_database_info
+from repositories.competitor_repository import CompetitorRepository
+from sqlalchemy.exc import IntegrityError
+
 # Lazy imports for heavy modules to avoid startup dependency issues
 EnhancedMetaAdScraper = None
 
@@ -22,6 +26,21 @@ def _lazy_imports():
 
 app = Flask(__name__)
 app.secret_key = 'your-secret-key-change-this-in-production'
+
+def initialize_database():
+    """Initialize database when app starts"""
+    try:
+        if init_database():
+            print("✅ Database initialized successfully")
+            db_info = get_database_info()
+            print(f"📊 Database: {db_info['database_url']}")
+        else:
+            print("⚠️  Database initialization failed - using fallback mode")
+    except Exception as e:
+        print(f"❌ Database error: {e} - using fallback mode")
+
+# Initialize database immediately
+initialize_database()
 
 # Global variables for background tasks
 scraping_status = {
@@ -51,83 +70,114 @@ def scraping():
 
 @app.route('/api/competitors', methods=['GET'])
 def api_get_competitors():
-    """API endpoint to get all competitors"""
-    competitors = [comp.to_dict() for comp in Config.COMPETITORS]
-    return jsonify(competitors)
+    """API endpoint to get all competitors from database"""
+    try:
+        with CompetitorRepository() as repo:
+            competitors = repo.get_all()
+            return jsonify([comp.to_dict() for comp in competitors])
+    except Exception as e:
+        print(f"Database error in api_get_competitors: {e}")
+        # Fallback to config-based competitors
+        competitors = [comp.to_dict() for comp in Config.COMPETITORS]
+        return jsonify(competitors)
 
 @app.route('/api/competitors', methods=['POST'])
 def api_add_competitor():
-    """API endpoint to add a new competitor"""
+    """API endpoint to add a new competitor to database"""
     data = request.get_json()
     
     try:
-        competitor = Competitor(
-            name=data['name'],
-            page_id=data['page_id'],
-            facebook_url=data['facebook_url'],
-            category=data.get('category', 'Unknown'),
-            priority=data.get('priority', 'medium'),
-            active=data.get('active', True)
-        )
-        
-        Config.add_competitor(competitor)
-        
-        return jsonify({
-            'success': True,
-            'message': 'Competitor added successfully',
-            'competitor': competitor.to_dict()
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'message': f'Error adding competitor: {str(e)}'
-        }), 400
-
-@app.route('/api/competitors/<page_id>', methods=['PUT'])
-def api_update_competitor(page_id):
-    """API endpoint to update a competitor"""
-    data = request.get_json()
-    
-    # Find and update competitor
-    for i, comp in enumerate(Config.COMPETITORS):
-        if comp.page_id == page_id:
-            Config.COMPETITORS[i] = Competitor(
-                name=data.get('name', comp.name),
-                page_id=page_id,
-                facebook_url=data.get('facebook_url', comp.facebook_url),
-                category=data.get('category', comp.category),
-                priority=data.get('priority', comp.priority),
-                active=data.get('active', comp.active)
-            )
+        with CompetitorRepository() as repo:
+            competitor = repo.create({
+                'name': data['name'],
+                'page_id': data['page_id'],
+                'facebook_url': data.get('facebook_url'),
+                'category': data.get('category', 'Unknown'),
+                'priority': data.get('priority', 'medium'),
+                'active': data.get('active', True)
+            })
             
             return jsonify({
                 'success': True,
-                'message': 'Competitor updated successfully',
-                'competitor': Config.COMPETITORS[i].to_dict()
+                'message': 'Competitor added successfully',
+                'competitor': competitor.to_dict()
             })
+            
+    except IntegrityError:
+        return jsonify({
+            'success': False,
+            'message': f'Competitor with page_id "{data.get("page_id")}" already exists'
+        }), 400
+    except ValueError as e:
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 400
+    except Exception as e:
+        print(f"Database error in api_add_competitor: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error adding competitor: {str(e)}'
+        }), 500
+
+@app.route('/api/competitors/<page_id>', methods=['PUT'])
+def api_update_competitor(page_id):
+    """API endpoint to update a competitor in database"""
+    data = request.get_json()
     
-    return jsonify({
-        'success': False,
-        'message': 'Competitor not found'
-    }), 404
+    try:
+        with CompetitorRepository() as repo:
+            competitor = repo.update_by_page_id(page_id, {
+                'name': data.get('name'),
+                'facebook_url': data.get('facebook_url'),
+                'category': data.get('category'),
+                'priority': data.get('priority'),
+                'active': data.get('active')
+            })
+            
+            if competitor:
+                return jsonify({
+                    'success': True,
+                    'message': 'Competitor updated successfully',
+                    'competitor': competitor.to_dict()
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'message': 'Competitor not found'
+                }), 404
+                
+    except Exception as e:
+        print(f"Database error in api_update_competitor: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error updating competitor: {str(e)}'
+        }), 500
 
 @app.route('/api/competitors/<page_id>', methods=['DELETE'])
 def api_delete_competitor(page_id):
-    """API endpoint to delete a competitor"""
-    original_count = len(Config.COMPETITORS)
-    Config.COMPETITORS = [comp for comp in Config.COMPETITORS if comp.page_id != page_id]
-    
-    if len(Config.COMPETITORS) < original_count:
-        return jsonify({
-            'success': True,
-            'message': 'Competitor deleted successfully'
-        })
-    else:
+    """API endpoint to delete a competitor from database"""
+    try:
+        with CompetitorRepository() as repo:
+            deleted = repo.delete_by_page_id(page_id)
+            
+            if deleted:
+                return jsonify({
+                    'success': True,
+                    'message': 'Competitor deleted successfully'
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'message': 'Competitor not found'
+                }), 404
+                
+    except Exception as e:
+        print(f"Database error in api_delete_competitor: {e}")
         return jsonify({
             'success': False,
-            'message': 'Competitor not found'
-        }), 404
+            'message': f'Error deleting competitor: {str(e)}'
+        }), 500
 
 @app.route('/api/scrape', methods=['POST'])
 def api_start_scraping():

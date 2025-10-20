@@ -33,6 +33,9 @@ class Competitor:
 class Config:
     """Main configuration class"""
     
+    # Database Configuration
+    USE_DATABASE = True  # Set to False to use hardcoded competitors only
+    
     # API Configuration
     APIFY_API_TOKEN = os.getenv("APIFY_API_TOKEN")
     APIFY_ACTOR_ID = "XtaWFhbtfxyzqrFmd"  # Facebook Ads Library Scraper
@@ -92,12 +95,34 @@ class Config:
     
     @classmethod
     def get_active_competitors(cls) -> List[Competitor]:
-        """Get list of active competitors"""
+        """Get list of active competitors from database or fallback to config"""
+        if cls.USE_DATABASE:
+            try:
+                from repositories.competitor_repository import get_all_competitors
+                db_competitors = get_all_competitors(active_only=True)
+                # Convert database models to config dataclass format
+                return [comp.to_config_competitor() for comp in db_competitors]
+            except Exception as e:
+                print(f"Database error, falling back to config competitors: {e}")
+                # Fall through to hardcoded competitors
+        
+        # Fallback to hardcoded competitors
         return [comp for comp in cls.COMPETITORS if comp.active]
     
     @classmethod
     def get_competitor_by_id(cls, page_id: str) -> Competitor:
-        """Get competitor by page ID"""
+        """Get competitor by page ID from database or fallback to config"""
+        if cls.USE_DATABASE:
+            try:
+                from repositories.competitor_repository import get_competitor_by_page_id
+                db_competitor = get_competitor_by_page_id(page_id)
+                if db_competitor:
+                    return db_competitor.to_config_competitor()
+            except Exception as e:
+                print(f"Database error, falling back to config competitors: {e}")
+                # Fall through to hardcoded competitors
+        
+        # Fallback to hardcoded competitors
         for comp in cls.COMPETITORS:
             if comp.page_id == page_id:
                 return comp
