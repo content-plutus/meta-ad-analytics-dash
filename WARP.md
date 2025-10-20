@@ -17,10 +17,14 @@ pip install -r requirements.txt
 ### Environment Configuration
 ```bash
 # Copy and configure environment variables
-cp .env.example .env  # If available
-# Set required variables:
+cp .env.example .env
+
+# Set required variables
 export APIFY_API_TOKEN="your_apify_api_token_here"
 export GEMINI_API_KEY="your_gemini_api_key_here"  # Optional for AI features
+
+# Database URL (SQLite default). For Postgres, see docs/DEPLOYMENT.md
+export DATABASE_URL="sqlite:///data/meta_ads.db"
 ```
 
 ### Running the Application
@@ -45,8 +49,10 @@ python data_processor.py
 
 ### Testing
 ```bash
-# No formal test suite is currently configured
-# Test API connection manually through web interface or:
+# Run comprehensive validation suite
+python test_system_validation.py
+
+# Or run targeted checks
 python -c "from enhanced_scraper import EnhancedMetaAdScraper; scraper = EnhancedMetaAdScraper(); print(scraper.test_api_connection())"
 ```
 
@@ -65,7 +71,8 @@ python -c "from enhanced_scraper import EnhancedMetaAdScraper; scraper = Enhance
 - **Apify Integration** - Uses Facebook Ads Library Scraper actor (ID: XtaWFhbtfxyzqrFmd)
 
 ### Data Storage
-- **File-based storage** in `data/` directory (no database)
+- **Hybrid storage**: database for metadata + files for raw/processed data
+- **Database**: SQLite by default (PostgreSQL-ready via `DATABASE_URL`)
 - **Raw data** stored as timestamped JSON files (`raw_ads_YYYYMMDD_HHMMSS.json`)
 - **Processed data** in `processed_ads_data.json` and `dashboard_data.json`
 - **Background processing** via threading (no task queue system)
@@ -109,6 +116,13 @@ GEMINI_API_KEY=your_gemini_key_here     # Optional for future AI features
 - `DELETE /api/competitors/<page_id>` - Remove competitor
 - `POST /api/scrape` - Start scraping process in background
 - `GET /api/scrape/status` - Get real-time scraping progress
+- `GET /api/jobs/recent` - Recent job history
+- `GET /api/jobs/statistics` - Job statistics summary
+- `GET /api/storage/statistics` - Storage usage and health
+- `POST /api/storage/cleanup` - Clean up old files (with archival)
+- `POST /api/storage/backup` - Create database backup
+- `POST /api/maintenance/cleanup` - Run cleanup operations
+- `GET /api/maintenance/recommendations` - Get cleanup recommendations
 - `GET /api/dashboard-data` - Get processed data for dashboard
 - `GET /api/analytics` - Get detailed analytics data
 

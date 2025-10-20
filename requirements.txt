@@ -15,3 +15,7 @@ zipp==3.17.0
 # Database dependencies
 SQLAlchemy==1.4.54
 alembic==1.13.1
+psycopg2-binary==2.9.9  # Optional: PostgreSQL driver for production
+
+# Production server (optional)
+gunicorn==21.2.0  # Optional: for running in production

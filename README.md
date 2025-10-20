@@ -51,10 +51,13 @@ pip install -r requirements.txt
 ```
 
 ### 4. Environment Configuration
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` and configure:
 ```env
 APIFY_API_TOKEN=your_apify_api_token_here
 GEMINI_API_KEY=your_gemini_api_key_here  # Optional, for future AI features
+
+# Database (SQLite default). For PostgreSQL, see docs/DEPLOYMENT.md
+DATABASE_URL=sqlite:///data/meta_ads.db
 ```
 
 ### 5. Configure Competitors
@@ -78,6 +81,17 @@ python app.py
 ```
 
 The application will be available at `http://localhost:8080`
+
+### 7. Database and Storage
+- Default database: SQLite at `data/meta_ads.db`
+- To use PostgreSQL, set `DATABASE_URL` accordingly
+- Hybrid storage: database (metadata) + files (raw/processed JSON)
+- Backups: `POST /api/storage/backup` or see docs/DEPLOYMENT.md
+
+### 8. Maintenance & Cleanup
+- CLI: `python maintenance/cleanup.py --help`
+- API: `/api/maintenance/cleanup` and `/api/maintenance/recommendations`
+- Storage stats: `GET /api/storage/statistics`
 
 ## 📖 Usage Guide
 
@@ -129,31 +143,42 @@ The Dashboard provides multiple views:
 1. **Web Interface** (`app.py`): Flask-based web application
 2. **Data Scraper** (`enhanced_scraper.py`): Apify integration and data collection
 3. **Data Processor** (`data_processor.py`): Normalization and analytics generation
-4. **Configuration** (`config.py`): System settings and competitor management
-5. **Templates**: HTML templates for web interface
+4. **Database Layer** (`database/`, `repositories/`): SQLAlchemy ORM and repositories
+5. **Storage Manager** (`storage_manager.py`): File I/O, backups, and statistics
+6. **Maintenance** (`maintenance/`): Cleanup utilities (CLI + API)
+7. **Configuration** (`config.py`): System settings and competitor management
+8. **Templates**: HTML templates for web interface
 
 ### Data Flow
 
 ```
-Competitors → Apify Scraper → Raw Data → Data Processor → Analytics → Dashboard
+Competitors → Apify Scraper → Raw Data (files) → Data Processor → Analytics (files) → Dashboard (DB-backed)
 ```
 
 ### File Structure
 
 ```
 meta-ad-scraper/
-├── app.py                 # Flask web application
-├── config.py             # Configuration and competitor management
-├── enhanced_scraper.py   # Enhanced Apify scraper
-├── data_processor.py     # Data processing and analytics
-├── requirements.txt      # Python dependencies
-├── templates/           # HTML templates
-│   ├── base.html
-│   ├── dashboard.html
-│   ├── competitors.html
-│   └── scraping.html
-├── data/               # Output directory (created automatically)
-└── README.md
+├── app.py
+├── config.py
+├── enhanced_scraper.py
+├── data_processor.py
+├── storage_manager.py
+├── maintenance/
+│   ├── cleanup.py
+│   └── example_cleanup.py
+├── database/
+│   ├── connection.py
+│   └── models.py
+├── repositories/
+│   ├── competitor_repository.py
+│   └── job_repository.py
+├── templates/
+├── data/
+├── docs/
+├── requirements.txt
+├── README.md
+└── WARP.md
 ```
 
 ## 🔧 Configuration Options
@@ -172,7 +197,9 @@ meta-ad-scraper/
 - **Retry Attempts**: Error handling settings
 - **Custom Parameters**: Additional Apify actor parameters
 
-## 📊 Data Schema
+## 📊 Data & Database Schema
+
+See `docs/DATABASE_SCHEMA.md` for detailed tables and fields.
 
 ### Ad Record Structure
 
@@ -235,6 +262,8 @@ python app.py
 - Regular security updates for dependencies
 
 ## 🚀 Future Enhancements
+
+See `docs/DEPLOYMENT.md` for deployment and migration guidance.
 
 ### Planned Features
 
