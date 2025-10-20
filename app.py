@@ -416,6 +416,108 @@ def api_backup_database():
             'message': f'Error creating backup: {str(e)}'
         }), 500
 
+@app.route('/api/maintenance/cleanup', methods=['POST'])
+def api_maintenance_cleanup():
+    """API endpoint for data cleanup operations"""
+    try:
+        from maintenance.cleanup import DataCleanupManager
+        
+        data = request.get_json() or {}
+        cleanup_type = data.get('type', 'jobs')  # jobs, files, vacuum, archive, full
+        retention_days = data.get('retention_days', 60)
+        dry_run = data.get('dry_run', False)
+        
+        cleanup_manager = DataCleanupManager()
+        
+        if cleanup_type == 'jobs':
+            stats = cleanup_manager.cleanup_old_jobs(retention_days, dry_run)
+            return jsonify({
+                'success': True,
+                'type': 'jobs',
+                'statistics': stats
+            })
+            
+        elif cleanup_type == 'files':
+            stats = cleanup_manager.cleanup_orphaned_files(dry_run)
+            return jsonify({
+                'success': True,
+                'type': 'files',
+                'statistics': stats
+            })
+            
+        elif cleanup_type == 'vacuum':
+            stats = cleanup_manager.vacuum_database()
+            return jsonify({
+                'success': stats['success'],
+                'type': 'vacuum',
+                'statistics': stats
+            })
+            
+        elif cleanup_type == 'archive':
+            stats = cleanup_manager.archive_old_files(retention_days, dry_run)
+            return jsonify({
+                'success': True,
+                'type': 'archive',
+                'statistics': stats
+            })
+            
+        elif cleanup_type == 'full':
+            # Run comprehensive cleanup
+            job_stats = cleanup_manager.cleanup_old_jobs(retention_days, dry_run)
+            file_stats = cleanup_manager.cleanup_orphaned_files(dry_run)
+            
+            results = {
+                'jobs': job_stats,
+                'files': file_stats
+            }
+            
+            if not dry_run:
+                vacuum_stats = cleanup_manager.vacuum_database()
+                results['vacuum'] = vacuum_stats
+            
+            total_freed = job_stats.get('space_freed_mb', 0) + file_stats.get('space_freed_mb', 0)
+            
+            return jsonify({
+                'success': True,
+                'type': 'full',
+                'statistics': results,
+                'total_space_freed_mb': total_freed
+            })
+            
+        else:
+            return jsonify({
+                'success': False,
+                'message': f'Unknown cleanup type: {cleanup_type}'
+            }), 400
+            
+    except Exception as e:
+        print(f"Error in api_maintenance_cleanup: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error during cleanup: {str(e)}'
+        }), 500
+
+@app.route('/api/maintenance/recommendations', methods=['GET'])
+def api_maintenance_recommendations():
+    """API endpoint to get cleanup recommendations"""
+    try:
+        from maintenance.cleanup import DataCleanupManager
+        
+        cleanup_manager = DataCleanupManager()
+        recommendations = cleanup_manager.get_cleanup_recommendations()
+        
+        return jsonify({
+            'success': True,
+            'recommendations': recommendations
+        })
+        
+    except Exception as e:
+        print(f"Error in api_maintenance_recommendations: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error getting recommendations: {str(e)}'
+        }), 500
+
 def run_scraping_background(selected_competitors, custom_params):
     """Run scraping process in background thread with database job tracking"""
     global scraping_status
