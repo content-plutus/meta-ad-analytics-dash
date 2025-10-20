@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual env
+venv/
+
+# OS
+.DS_Store
+
+# Environment
+.env
+.env.*
+
+# Data outputs
+data/*.json
+data/backups/*.db
+data/backups/*.gz
+
+# SQLite DB (keep tracked if desired, but generally ignore local db)
+# data/meta_ads.db
