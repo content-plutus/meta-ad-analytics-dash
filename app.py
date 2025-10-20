@@ -14,6 +14,7 @@ from config import Config, Competitor
 from database.connection import init_database, get_database_info
 from repositories.competitor_repository import CompetitorRepository
 from repositories.job_repository import JobRepository, get_recent_jobs, get_current_running_job
+from storage_manager import storage_manager, get_storage_stats, cleanup_files
 from sqlalchemy.exc import IntegrityError
 
 # Lazy imports for heavy modules to avoid startup dependency issues
@@ -347,6 +348,72 @@ def api_get_job_statistics():
         return jsonify({
             'success': False,
             'message': f'Error loading job statistics: {str(e)}'
+        }), 500
+
+@app.route('/api/storage/statistics', methods=['GET'])
+def api_get_storage_statistics():
+    """API endpoint to get storage statistics"""
+    try:
+        stats = get_storage_stats()
+        return jsonify(stats)
+        
+    except Exception as e:
+        print(f"Error in api_get_storage_statistics: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error loading storage statistics: {str(e)}'
+        }), 500
+
+@app.route('/api/storage/cleanup', methods=['POST'])
+def api_cleanup_storage():
+    """API endpoint to cleanup old files"""
+    try:
+        data = request.get_json() or {}
+        retention_days = data.get('retention_days', 60)
+        archive_old = data.get('archive_old', True)
+        
+        # Validate parameters
+        if not isinstance(retention_days, int) or retention_days < 1:
+            return jsonify({
+                'success': False,
+                'message': 'retention_days must be a positive integer'
+            }), 400
+        
+        cleanup_stats = cleanup_files(retention_days, archive_old)
+        
+        return jsonify({
+            'success': True,
+            'message': f'Cleanup completed successfully',
+            'statistics': cleanup_stats
+        })
+        
+    except Exception as e:
+        print(f"Error in api_cleanup_storage: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error during cleanup: {str(e)}'
+        }), 500
+
+@app.route('/api/storage/backup', methods=['POST'])
+def api_backup_database():
+    """API endpoint to create database backup"""
+    try:
+        data = request.get_json() or {}
+        backup_name = data.get('backup_name')
+        
+        backup_path = storage_manager.backup_database(backup_name)
+        
+        return jsonify({
+            'success': True,
+            'message': 'Database backup created successfully',
+            'backup_path': backup_path
+        })
+        
+    except Exception as e:
+        print(f"Error in api_backup_database: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Error creating backup: {str(e)}'
         }), 500
 
 def run_scraping_background(selected_competitors, custom_params):

@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from collections import defaultdict, Counter
 import pandas as pd
 from config import Config, Competitor
+from storage_manager import update_dashboard
 
 class AdDataProcessor:
     """Processes and analyzes ad data from multiple competitors"""
@@ -379,11 +380,7 @@ class AdDataProcessor:
         print(f"Processed data saved to {file_path}")
     
     def save_dashboard_data(self, file_path: str = None):
-        """Save data optimized for dashboard consumption"""
-        if not file_path:
-            os.makedirs(Config.OUTPUT_DIR, exist_ok=True)
-            file_path = os.path.join(Config.OUTPUT_DIR, Config.DASHBOARD_DATA_FILE)
-        
+        """Save data optimized for dashboard consumption using storage manager"""
         # Create dashboard-optimized data structure
         dashboard_data = {
             'summary': self.analytics.get('overview', {}),
@@ -394,13 +391,16 @@ class AdDataProcessor:
                 'platform_distribution': self.analytics.get('platform_analysis', {}).get('overall_distribution', {})
             },
             'ads': self.processed_data.get('ads', []),
-            'last_updated': datetime.now().isoformat()
+            'processing_info': {
+                'processed_at': self.processed_data.get('processed_at'),
+                'total_ads': self.processed_data.get('total_ads', 0),
+                'competitors_count': len(self.processed_data.get('competitors', []))
+            }
         }
         
-        with open(file_path, 'w', encoding='utf-8') as f:
-            json.dump(dashboard_data, f, indent=2, ensure_ascii=False)
-        
-        print(f"Dashboard data saved to {file_path}")
+        # Use storage manager for coordinated file management
+        saved_path = update_dashboard(dashboard_data)
+        print(f"Dashboard data saved via storage manager: {saved_path}")
 
 if __name__ == "__main__":
     # Example usage
