@@ -836,7 +836,7 @@
         }
         
         // Show toast notification
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', duration = 5000) {
             const toastHtml = `
                 <div class="toast align-items-center text-white bg-${type} border-0" role="alert">
                     <div class="d-flex">
@@ -859,7 +859,9 @@
             // Add toast
             toastContainer.insertAdjacentHTML('beforeend', toastHtml);
             const toastElement = toastContainer.lastElementChild;
-            const toast = new bootstrap.Toast(toastElement);
+            const toast = new bootstrap.Toast(toastElement, {
+                delay: duration
+            });
             toast.show();
             
             // Remove toast element after it's hidden
